@@ -1,0 +1,151 @@
+{% extends 'portal_base.html' %}
+
+{% block title %}Study Tutor | EduSphere{% endblock %}
+
+{% block extra_head %}
+<style>
+    .tutor-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 28px;
+        margin-bottom: 22px;
+        border: 1px solid #253b67;
+        border-radius: 18px;
+        background:
+            radial-gradient(circle at 90% 15%, #5976cb55, transparent 30%),
+            linear-gradient(125deg, #14223c, #2b477d);
+        color: #fff;
+    }
+    .tutor-eyebrow { color: #b9c8ff; font-size: .76rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .tutor-hero h1 { margin: 7px 0; font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 750; letter-spacing: -.04em; }
+    .tutor-hero p { max-width: 700px; margin: 0; color: #d3dcf1; }
+    .tutor-model {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 10px;
+        margin-top: 17px;
+        border: 1px solid #ffffff30;
+        border-radius: 999px;
+        background: #ffffff10;
+        color: #e4eaff;
+        font-size: .78rem;
+        font-weight: 650;
+    }
+    .tutor-layout { align-items: flex-start; }
+    .tutor-panel {
+        padding: 22px;
+        border: 1px solid #e7eaf1;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 5px 20px #1c2b4408;
+    }
+    .tutor-panel h2 { margin: 0; color: #202638; font-size: 1.12rem; font-weight: 720; }
+    .tutor-panel-subtitle { margin: 5px 0 18px; color: #758198; font-size: .88rem; }
+    .tutor-form label { margin-bottom: 7px; color: #39445a; font-size: .87rem; font-weight: 650; }
+    .tutor-form .form-select, .tutor-form .form-control { border-color: #dfe4ed; border-radius: 10px; }
+    .tutor-form .form-control:focus, .tutor-form .form-select:focus { border-color: #8195ed; box-shadow: 0 0 0 .2rem #3157d51a; }
+    .tutor-privacy { margin-top: 13px; color: #8792a5; font-size: .78rem; line-height: 1.5; }
+    .tutor-submit { width: 100%; margin-top: 17px; padding: 10px 14px; font-weight: 650; }
+    .tutor-history-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+    .tutor-history-heading p { margin: 0; color: #8792a5; font-size: .8rem; }
+    .doubt-card { padding: 18px; margin-bottom: 13px; border: 1px solid #e6eaf2; border-radius: 13px; background: #fff; }
+    .doubt-card:last-child { margin-bottom: 0; }
+    .doubt-card-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .doubt-context { color: #5369b5; font-size: .77rem; font-weight: 700; }
+    .doubt-time { color: #8a94a7; font-size: .76rem; white-space: nowrap; }
+    .doubt-question { padding: 12px 14px; border-radius: 10px; background: #f3f5fa; color: #303b50; font-size: .91rem; line-height: 1.55; }
+    .doubt-answer { padding: 15px 0 10px; color: #39445a; font-size: .9rem; line-height: 1.7; white-space: pre-line; }
+    .doubt-answer-label { margin-bottom: 5px; color: #3157d5; font-size: .75rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+    .feedback-box { padding-top: 12px; border-top: 1px solid #edf0f5; }
+    .feedback-box fieldset { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 9px; border: 0; }
+    .feedback-choice { position: relative; }
+    .feedback-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .feedback-choice span { display: inline-block; padding: 6px 10px; border: 1px solid #dfe4ed; border-radius: 999px; color: #596780; cursor: pointer; font-size: .78rem; }
+    .feedback-choice input:checked + span { border-color: #3157d5; background: #eef1ff; color: #3157d5; }
+    .feedback-choice input:focus-visible + span { outline: 2px solid #3157d5; outline-offset: 2px; }
+    .feedback-box textarea { margin-bottom: 8px; font-size: .82rem; }
+    .tutor-empty { padding: 28px 18px; border: 1px dashed #cbd4e4; border-radius: 12px; color: #758198; text-align: center; }
+    @media (max-width: 575px) {
+        .tutor-hero, .tutor-panel { padding: 19px; }
+        .doubt-card { padding: 15px; }
+        .doubt-card-top { flex-direction: column; gap: 3px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="tutor-hero">
+    <div class="tutor-eyebrow">Your learning companion</div>
+    <h1>Ask a study question</h1>
+    <p>Get a clear explanation, a worked example, or a hint for what to try next. Select one of your enrolled courses to include its lesson material.</p>
+    <span class="tutor-model">AI tutor · Ollama · Llama 3.2 1B</span>
+</header>
+
+<div class="row g-4 tutor-layout">
+    <div class="col-lg-5">
+        <section class="tutor-panel">
+            <h2>What are you stuck on?</h2>
+            <p class="tutor-panel-subtitle">Ask one question at a time for the clearest answer.</p>
+            <form method="post" class="tutor-form">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="{{ form.course.id_for_label }}">{{ form.course.label }}</label>
+                    {{ form.course }}
+                    {% for error in form.course.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    <div class="form-text">Choose an enrolled course for answers grounded in its curriculum.</div>
+                </div>
+                <div>
+                    <label for="{{ form.question.id_for_label }}">{{ form.question.label }}</label>
+                    {{ form.question }}
+                    {% for error in form.question.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                <p class="tutor-privacy">AI responses can be inaccurate. Verify important details with your course materials, and don’t include passwords or sensitive personal information.</p>
+                <button class="btn btn-primary tutor-submit" type="submit">Ask the tutor</button>
+            </form>
+        </section>
+    </div>
+
+    <div class="col-lg-7">
+        <section class="tutor-panel">
+            <div class="tutor-history-heading">
+                <div>
+                    <h2>Your doubt sessions</h2>
+                    <p class="tutor-panel-subtitle mb-0">Rate answers to help us improve the learning experience.</p>
+                </div>
+            </div>
+            {% for doubt in doubts %}
+                <article class="doubt-card">
+                    <div class="doubt-card-top">
+                        <span class="doubt-context">{% if doubt.course %}{{ doubt.course.title }}{% else %}General question{% endif %}</span>
+                        <time class="doubt-time" datetime="{{ doubt.created_at|date:'c' }}">{{ doubt.created_at|date:"M j, Y · g:i a" }}</time>
+                    </div>
+                    <div class="doubt-question"><strong>Your question:</strong> {{ doubt.question }}</div>
+                    <div class="doubt-answer">
+                        <div class="doubt-answer-label">Tutor response</div>
+                        {{ doubt.answer }}
+                    </div>
+                    <form method="post" action="{% url 'student_doubt_feedback' doubt.id %}" class="feedback-box">
+                        {% csrf_token %}
+                        <fieldset>
+                            <legend class="small fw-semibold text-secondary mb-2">Was this answer helpful?</legend>
+                            <label class="feedback-choice">
+                                <input type="radio" name="feedback" value="HELPFUL" required {% if doubt.feedback == 'HELPFUL' %}checked{% endif %}>
+                                <span>Yes, helpful</span>
+                            </label>
+                            <label class="feedback-choice">
+                                <input type="radio" name="feedback" value="NEEDS_IMPROVEMENT" required {% if doubt.feedback == 'NEEDS_IMPROVEMENT' %}checked{% endif %}>
+                                <span>Needs improvement</span>
+                            </label>
+                        </fieldset>
+                        <textarea class="form-control form-control-sm" name="comment" rows="2" maxlength="1000" placeholder="Optional feedback about this answer">{{ doubt.feedback_comment }}</textarea>
+                        <button class="btn btn-sm btn-outline-primary" type="submit">{% if doubt.feedback %}Update feedback{% else %}Send feedback{% endif %}</button>
+                    </form>
+                </article>
+            {% empty %}
+                <div class="tutor-empty">Your questions and tutor responses will appear here.</div>
+            {% endfor %}
+        </section>
+    </div>
+</div>
+{% endblock %}

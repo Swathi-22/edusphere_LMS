@@ -1,0 +1,323 @@
+
+{% extends "portal_base.html" %}
+
+{% block title %}Assignment Details | EduSphere{% endblock %}
+
+{% block extra_head %}
+<style>
+    .detail-header {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: white;
+        padding: 28px;
+        border-radius: 16px;
+    }
+
+    .detail-card {
+        border: 0;
+        border-radius: 15px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+    }
+
+    .info-label {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #1e293b;
+        font-weight: 600;
+    }
+
+    .detail-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e0e7ff;
+        color: #4338ca;
+        border-radius: 11px;
+        font-size: 19px;
+    }
+
+    .instruction-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+        white-space: pre-wrap;
+    }
+
+    .submission-summary {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 18px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="detail-header mb-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+            <div>
+                <div class="small opacity-75 mb-2">
+                    Instructor / Assignments / Details
+                </div>
+
+                <h3 class="fw-bold mb-2">
+                    {{ assignment.title }}
+                </h3>
+
+                <p class="mb-0 opacity-75">
+                    {{ assignment.course.title }}
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a href="{% url 'assessments:assignment_edit' assignment.pk %}"
+                   class="btn btn-light">
+                    <i class="bi bi-pencil-square me-1"></i>
+                    Edit Assignment
+                </a>
+
+                <a href="{% url 'assessments:assignment_submissions' assignment.pk %}"
+                   class="btn btn-warning">
+                    <i class="bi bi-people me-1"></i>
+                    View Submissions
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Main Details -->
+        <div class="col-lg-8">
+
+            <div class="card detail-card mb-4">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex align-items-center gap-3 mb-4">
+
+                        <div class="detail-icon">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+
+                        <div>
+                            <h5 class="fw-bold mb-1">
+                                Assignment Information
+                            </h5>
+
+                            <small class="text-muted">
+                                Assignment overview and instructions
+                            </small>
+                        </div>
+
+                    </div>
+
+                    <!-- Information Grid -->
+                    <div class="row g-4 mb-4">
+
+                        <div class="col-md-6">
+                            <div class="info-label">Course</div>
+
+                            <div class="info-value">
+                                {{ assignment.course.title }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Related Lesson</div>
+
+                            <div class="info-value">
+                                {% if assignment.lesson %}
+                                    {{ assignment.lesson.title }}
+                                {% else %}
+                                    <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Maximum Marks</div>
+
+                            <div class="info-value">
+                                {{ assignment.max_marks }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Due Date</div>
+
+                            <div class="info-value">
+                                {% if assignment.due_date %}
+                                    {{ assignment.due_date|date:"d M Y, h:i A" }}
+                                {% else %}
+                                    No deadline
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Created On</div>
+
+                            <div class="info-value">
+                                {{ assignment.created_at|date:"d M Y" }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Publication Status</div>
+
+                            <div class="info-value">
+                                {% if assignment.is_published %}
+                                    <span class="badge bg-success">
+                                        Published
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        Draft
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <!-- Instructions -->
+                    <h6 class="fw-bold mb-3">
+                        <i class="bi bi-card-text text-primary me-2"></i>
+                        Assignment Instructions
+                    </h6>
+
+                    <div class="instruction-box">
+                        {{ assignment.instructions|default:"No instructions provided." }}
+                    </div>
+
+                    <!-- Attachment -->
+                    {% if assignment.attachment %}
+
+                        <div class="mt-4">
+
+                            <h6 class="fw-bold mb-3">
+                                <i class="bi bi-paperclip text-primary me-2"></i>
+                                Assignment Attachment
+                            </h6>
+
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 p-3 border rounded-3">
+
+                                <div>
+                                    <i class="bi bi-file-earmark-arrow-down text-primary fs-3 me-2"></i>
+
+                                    <span class="fw-semibold">
+                                        Download assignment file
+                                    </span>
+                                </div>
+
+                                <a href="{{ assignment.attachment.url }}"
+                                   target="_blank"
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-download me-1"></i>
+                                    View / Download
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+
+            <!-- Submission Summary -->
+            <div class="card detail-card mb-4">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-clipboard-check text-primary me-2"></i>
+                        Submissions
+                    </h5>
+
+                    <div class="submission-summary mb-3">
+
+                        <div class="info-label">
+                            Total Submissions
+                        </div>
+
+                        <h3 class="fw-bold mb-0">
+                            {{ submissions|length }}
+                        </h3>
+
+                    </div>
+
+                    <a href="{% url 'assessments:assignment_submissions' assignment.pk %}"
+                       class="btn btn-primary w-100">
+                        View All Submissions
+                        <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card detail-card">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        Quick Actions
+                    </h5>
+
+                    <div class="d-grid gap-2">
+
+                        <a href="{% url 'assessments:assignment_edit' assignment.pk %}"
+                           class="btn btn-outline-primary text-start">
+                            <i class="bi bi-pencil-square me-2"></i>
+                            Edit Assignment
+                        </a>
+
+                        <a href="{% url 'assessments:assignment_submissions' assignment.pk %}"
+                           class="btn btn-outline-success text-start">
+                            <i class="bi bi-people me-2"></i>
+                            Manage Submissions
+                        </a>
+
+                        <a href="{% url 'assessments:instructor_dashboard' %}"
+                           class="btn btn-outline-secondary text-start">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            Back to Dashboard
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

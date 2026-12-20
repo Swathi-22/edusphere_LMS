@@ -1,0 +1,602 @@
+
+{% extends "portal_base.html" %}
+
+{% block title %}Quiz Result | EduSphere{% endblock %}
+
+{% block extra_head %}
+<style>
+    .result-container {
+        max-width: 1000px;
+        margin: 30px auto;
+    }
+
+    .result-card {
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.06);
+    }
+
+    .result-header {
+        padding: 35px 20px;
+        text-align: center;
+    }
+
+    .result-header.passed {
+        background: linear-gradient(135deg, #198754, #20c997);
+        color: white;
+    }
+
+    .result-header.failed {
+        background: linear-gradient(135deg, #dc3545, #f06575);
+        color: white;
+    }
+
+    .result-icon {
+        width: 75px;
+        height: 75px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        font-size: 38px;
+    }
+
+    .score-circle {
+        width: 150px;
+        height: 150px;
+        margin: 25px auto;
+        border: 8px solid #e9ecef;
+        border-radius: 50%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: #fff;
+    }
+
+    .score-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #343a40;
+    }
+
+    .score-label {
+        font-size: 13px;
+        color: #6c757d;
+    }
+
+    .stat-card {
+        border: 1px solid #edf0f2;
+        border-radius: 12px;
+        padding: 18px;
+        height: 100%;
+        background: #fff;
+    }
+
+    .stat-label {
+        font-size: 13px;
+        color: #6c757d;
+        margin-bottom: 6px;
+    }
+
+    .stat-value {
+        font-size: 22px;
+        font-weight: 700;
+        color: #343a40;
+    }
+
+    .question-card {
+        border: 1px solid #edf0f2;
+        border-radius: 12px;
+        margin-bottom: 18px;
+        overflow: hidden;
+    }
+
+    .question-header {
+        padding: 16px 20px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #edf0f2;
+    }
+
+    .question-body {
+        padding: 20px;
+    }
+
+    .answer-option {
+        padding: 12px 15px;
+        border: 1px solid #e9ecef;
+        border-radius: 9px;
+        margin-bottom: 10px;
+        background: #fff;
+    }
+
+    .answer-option.correct {
+        background: #eaf7ef;
+        border-color: #198754;
+    }
+
+    .answer-option.incorrect {
+        background: #fff0f0;
+        border-color: #dc3545;
+    }
+
+    .answer-option.selected {
+        font-weight: 600;
+    }
+
+    .answer-status {
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .result-progress {
+        width: 100%;
+        height: 10px;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #e9ecef;
+    }
+
+    .result-progress-bar {
+        height: 100%;
+        width: 0%;
+        border-radius: 20px;
+        transition: width 1s ease;
+    }
+
+    .result-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    @media (max-width: 576px) {
+        .result-container {
+            margin: 15px auto;
+        }
+
+        .result-header {
+            padding: 25px 15px;
+        }
+
+        .score-circle {
+            width: 125px;
+            height: 125px;
+        }
+
+        .score-value {
+            font-size: 27px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="container result-container">
+
+    <!-- RESULT HEADER -->
+    <div class="card result-card mb-4">
+
+        <div class="result-header {% if passed %}passed{% else %}failed{% endif %}">
+
+            <div class="result-icon">
+                {% if passed %}
+                    <i class="bi bi-trophy-fill"></i>
+                {% else %}
+                    <i class="bi bi-emoji-frown-fill"></i>
+                {% endif %}
+            </div>
+
+            {% if passed %}
+                <h2 class="fw-bold mb-2">Congratulations!</h2>
+                <p class="mb-0">
+                    You have successfully passed the quiz.
+                </p>
+            {% else %}
+                <h2 class="fw-bold mb-2">Quiz Completed</h2>
+                <p class="mb-0">
+                    You did not reach the passing score. Keep practicing!
+                </p>
+            {% endif %}
+
+        </div>
+
+
+        <div class="card-body p-4">
+
+            <!-- SCORE CIRCLE -->
+            <div class="text-center">
+
+                <div class="score-circle">
+
+                    <div class="score-value">
+                        {{ attempt.score|default:0|floatformat:1 }}
+                    </div>
+
+                    <div class="score-label">
+                        Your Score
+                    </div>
+
+                </div>
+
+                <h5 class="fw-bold mb-1">
+                    {{ quiz.title }}
+                </h5>
+
+                <p class="text-muted mb-0">
+                    {{ quiz.course.title }}
+                </p>
+
+            </div>
+
+
+            <!-- STATISTICS -->
+            <div class="row g-3 mt-3">
+
+                <div class="col-md-3 col-6">
+                    <div class="stat-card text-center">
+
+                        <div class="stat-label">
+                            Marks Obtained
+                        </div>
+
+                        <div class="stat-value text-primary">
+                            {{ attempt.score|default:0|floatformat:1 }}
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="col-md-3 col-6">
+                    <div class="stat-card text-center">
+
+                        <div class="stat-label">
+                            Total Marks
+                        </div>
+
+                        <div class="stat-value">
+                            {{ total_marks|floatformat:1 }}
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="col-md-3 col-6">
+                    <div class="stat-card text-center">
+
+                        <div class="stat-label">
+                            Passing Marks
+                        </div>
+
+                        <div class="stat-value text-info">
+                            {{ quiz.passing_marks|floatformat:1 }}
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <div class="col-md-3 col-6">
+                    <div class="stat-card text-center">
+
+                        <div class="stat-label">
+                            Result
+                        </div>
+
+                        <div class="stat-value {% if passed %}text-success{% else %}text-danger{% endif %}">
+                            {% if passed %}
+                                PASS
+                            {% else %}
+                                FAIL
+                            {% endif %}
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- SCORE PROGRESS -->
+            <div class="mt-4">
+
+                <div class="d-flex justify-content-between mb-2">
+
+                    <span class="fw-semibold">
+                        Your Performance
+                    </span>
+
+                    <span class="fw-bold">
+                        {{ score_percentage|floatformat:1 }}%
+                    </span>
+
+                </div>
+
+                <div class="result-progress">
+
+                    <div
+                        class="result-progress-bar {% if passed %}bg-success{% else %}bg-danger{% endif %}"
+                        data-progress="{{ score_percentage|floatformat:1 }}">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ATTEMPT DETAILS -->
+            <div class="row mt-4 text-center">
+
+                <div class="col-md-6 mb-2">
+
+                    <small class="text-muted d-block">
+                        Started At
+                    </small>
+
+                    <strong>
+                        {{ attempt.started_at|date:"d M Y, h:i A" }}
+                    </strong>
+
+                </div>
+
+                <div class="col-md-6 mb-2">
+
+                    <small class="text-muted d-block">
+                        Submitted At
+                    </small>
+
+                    <strong>
+                        {% if attempt.submitted_at %}
+                            {{ attempt.submitted_at|date:"d M Y, h:i A" }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ANSWER REVIEW -->
+    <div class="card result-card mb-4">
+
+        <div class="card-header bg-white p-4">
+
+            <h5 class="fw-bold mb-1">
+                <i class="bi bi-clipboard-check me-2"></i>
+                Answer Review
+            </h5>
+
+            <p class="text-muted mb-0 small">
+                Review your submitted answers and marks.
+            </p>
+
+        </div>
+
+
+        <div class="card-body p-4">
+
+            {% for answer in answers %}
+
+                <div class="question-card">
+
+                    <div class="question-header">
+
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+
+                            <div>
+                                <span class="fw-bold">
+                                    Question {{ forloop.counter }}
+                                </span>
+
+                                <span class="badge bg-light text-dark ms-2">
+                                    {{ answer.question.marks }} Marks
+                                </span>
+                            </div>
+
+                            {% if answer.marks_awarded >= answer.question.marks %}
+                                <span class="badge bg-success">
+                                    Correct
+                                </span>
+                            {% elif answer.marks_awarded > 0 %}
+                                <span class="badge bg-warning text-dark">
+                                    Partially Correct
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    Incorrect
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="question-body">
+
+                        <h6 class="fw-semibold mb-3">
+                            {{ answer.question.question_text }}
+                        </h6>
+
+
+                        <!-- SELECTED ANSWER -->
+                        <div class="mb-3">
+
+                            <small class="text-muted fw-semibold d-block mb-2">
+                                YOUR ANSWER
+                            </small>
+
+                            {% if answer.selected_choice %}
+
+                                <div class="answer-option selected
+                                    {% if answer.selected_choice.is_correct %}
+                                        correct
+                                    {% else %}
+                                        incorrect
+                                    {% endif %}">
+
+                                    <div class="d-flex justify-content-between align-items-center gap-2">
+
+                                        <span>
+                                            {{ answer.selected_choice.choice_text }}
+                                        </span>
+
+                                        {% if answer.selected_choice.is_correct %}
+                                            <span class="answer-status text-success">
+                                                <i class="bi bi-check-circle-fill"></i>
+                                                Correct
+                                            </span>
+                                        {% else %}
+                                            <span class="answer-status text-danger">
+                                                <i class="bi bi-x-circle-fill"></i>
+                                                Incorrect
+                                            </span>
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+                            {% else %}
+
+                                <div class="answer-option text-muted">
+                                    Not answered
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- CORRECT ANSWER -->
+                        {% if quiz.show_correct_answers %}
+
+                            <div class="mb-3">
+
+                                <small class="text-muted fw-semibold d-block mb-2">
+                                    CORRECT ANSWER
+                                </small>
+
+                                {% for choice in answer.question.choices.all %}
+
+                                    {% if choice.is_correct %}
+
+                                        <div class="answer-option correct">
+
+                                            <span>
+                                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                                {{ choice.choice_text }}
+                                            </span>
+
+                                        </div>
+
+                                    {% endif %}
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- MARKS -->
+                        <div class="d-flex justify-content-end">
+
+                            <span class="small text-muted">
+                                Marks Awarded:
+                                <strong class="text-dark">
+                                    {{ answer.marks_awarded|default:0|floatformat:1 }}
+                                    /
+                                    {{ answer.question.marks|floatformat:1 }}
+                                </strong>
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="text-center py-5">
+
+                    <i class="bi bi-clipboard-x display-4 text-muted"></i>
+
+                    <h6 class="mt-3">
+                        No answer records found
+                    </h6>
+
+                    <p class="text-muted mb-0">
+                        There are no saved answers available for this attempt.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ACTION BUTTONS -->
+    <div class="result-actions mb-5">
+
+        <a
+            href="{% url 'assessments:student_quizzes' %}"
+            class="btn btn-primary px-4">
+
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to My Quizzes
+
+        </a>
+
+        <a
+            href="{% url 'courses:student_course_list' %}"
+            class="btn btn-outline-secondary px-4">
+
+            <i class="bi bi-book me-2"></i>
+            Browse Courses
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        document.querySelectorAll("[data-progress]").forEach(function (bar) {
+
+            const percentage = Math.min(
+                100,
+                Math.max(0, Number(bar.dataset.progress) || 0)
+            );
+
+            bar.style.width = percentage + "%";
+
+        });
+
+    });
+</script>
+{% endblock %}

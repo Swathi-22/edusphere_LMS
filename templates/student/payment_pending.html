@@ -1,0 +1,29 @@
+{% extends 'portal_base.html' %}
+
+{% block title %}Payment setup required | EduSphere{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <section class="panel">
+            <span class="badge text-bg-warning mb-3">Payment not started</span>
+            <h1 class="h3">Razorpay setup required</h1>
+            <p class="muted">
+                Order <strong>{{ order.order_number }}</strong> has been created, but no payment was taken.
+                Add your Razorpay API keys to enable checkout.
+            </p>
+            <ol class="mb-4">
+                <li>Get your <strong>test API keys</strong> from the Razorpay Dashboard.</li>
+                <li>Create or edit the <code>.env</code> file beside <code>manage.py</code>.</li>
+                <li>Add both values below, then restart the Django server.</li>
+            </ol>
+            <pre class="p-3 rounded bg-light border"><code>RAZORPAY_KEY_ID=rzp_test_UDZ7N9Km1twwaQ
+RAZORPAY_KEY_SECRET=fhfwzXUvZXzIFTAgjSNSEW3B</code></pre>
+            <p class="small muted">
+                Keep the key secret private. Use test keys for local development and live keys only in a secure production environment.
+            </p>
+            <a href="{% url 'student_cart' %}" class="btn btn-primary">Return to cart</a>
+        </section>
+    </div>
+</div>
+{% endblock %}

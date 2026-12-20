@@ -1,0 +1,401 @@
+
+{% extends "portal_base.html" %}
+
+{% block title %}
+    {% if question %}Edit Question{% else %}Add Question{% endif %} | EduSphere
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .question-header {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: white;
+        padding: 28px;
+        border-radius: 16px;
+    }
+
+    .question-card {
+        border: 0;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 9px;
+        padding: 11px 13px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #818cf8;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+
+    .choice-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        height: 100%;
+    }
+
+    .choice-number {
+        width: 30px;
+        height: 30px;
+        background: #e0e7ff;
+        color: #4338ca;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        font-weight: 700;
+        margin-right: 8px;
+    }
+
+    .section-title {
+        color: #334155;
+        font-weight: 700;
+        font-size: 16px;
+        margin-bottom: 20px;
+    }
+
+    .help-text {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .required {
+        color: #dc3545;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="question-header mb-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+            <div>
+                <h3 class="fw-bold mb-2">
+
+                    {% if question %}
+                        <i class="bi bi-pencil-square me-2"></i>
+                        Edit Question
+                    {% else %}
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Add Question
+                    {% endif %}
+
+                </h3>
+
+                <p class="mb-0 opacity-75">
+                    Quiz: {{ quiz.title }}
+                </p>
+            </div>
+
+            <a href="{% url 'assessments:quiz_view' quiz.pk %}"
+               class="btn btn-light">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Quiz
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="card question-card">
+
+        <div class="card-body p-4 p-md-5">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <!-- General Errors -->
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Question Information -->
+                <h5 class="section-title">
+                    <i class="bi bi-question-circle text-primary me-2"></i>
+                    Question Information
+                </h5>
+
+                <div class="row g-4 mb-4">
+
+                    <!-- Question Text -->
+                    <div class="col-12">
+
+                        <label for="{{ form.question_text.id_for_label }}"
+                               class="form-label">
+                            Question <span class="required">*</span>
+                        </label>
+
+                        {{ form.question_text }}
+
+                        {% for error in form.question_text.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Marks -->
+                    <div class="col-md-6">
+
+                        <label for="{{ form.marks.id_for_label }}"
+                               class="form-label">
+                            Marks <span class="required">*</span>
+                        </label>
+
+                        {{ form.marks }}
+
+                        {% for error in form.marks.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Order -->
+                    <div class="col-md-6">
+
+                        <label for="{{ form.order.id_for_label }}"
+                               class="form-label">
+                            Display Order
+                        </label>
+
+                        {{ form.order }}
+
+                        {% for error in form.order.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                        <div class="help-text">
+                            Determines the question's position in the quiz.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Answer Choices -->
+                <h5 class="section-title">
+                    <i class="bi bi-list-check text-primary me-2"></i>
+                    Answer Choices
+                </h5>
+
+                <p class="text-muted small mb-4">
+                    Enter four possible answers. Select which option is correct below.
+                </p>
+
+                <div class="row g-3 mb-4">
+
+                    <!-- Choice 1 -->
+                    <div class="col-md-6">
+
+                        <div class="choice-card">
+
+                            <label for="choice_1" class="form-label">
+                                <span class="choice-number">A</span>
+                                Option 1 <span class="required">*</span>
+                            </label>
+
+                            <input type="text"
+                                   name="choice_1"
+                                   id="choice_1"
+                                   class="form-control"
+                                   placeholder="Enter option 1"
+                                   value="{{ choices.0.choice_text|default:'' }}"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Choice 2 -->
+                    <div class="col-md-6">
+
+                        <div class="choice-card">
+
+                            <label for="choice_2" class="form-label">
+                                <span class="choice-number">B</span>
+                                Option 2 <span class="required">*</span>
+                            </label>
+
+                            <input type="text"
+                                   name="choice_2"
+                                   id="choice_2"
+                                   class="form-control"
+                                   placeholder="Enter option 2"
+                                   value="{{ choices.1.choice_text|default:'' }}"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Choice 3 -->
+                    <div class="col-md-6">
+
+                        <div class="choice-card">
+
+                            <label for="choice_3" class="form-label">
+                                <span class="choice-number">C</span>
+                                Option 3 <span class="required">*</span>
+                            </label>
+
+                            <input type="text"
+                                   name="choice_3"
+                                   id="choice_3"
+                                   class="form-control"
+                                   placeholder="Enter option 3"
+                                   value="{{ choices.2.choice_text|default:'' }}"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Choice 4 -->
+                    <div class="col-md-6">
+
+                        <div class="choice-card">
+
+                            <label for="choice_4" class="form-label">
+                                <span class="choice-number">D</span>
+                                Option 4 <span class="required">*</span>
+                            </label>
+
+                            <input type="text"
+                                   name="choice_4"
+                                   id="choice_4"
+                                   class="form-control"
+                                   placeholder="Enter option 4"
+                                   value="{{ choices.3.choice_text|default:'' }}"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Correct Answer -->
+                <h5 class="section-title">
+                    <i class="bi bi-check-circle text-success me-2"></i>
+                    Correct Answer
+                </h5>
+
+                <div class="row mb-4">
+
+                    <div class="col-md-6">
+
+                        <label for="correct_choice" class="form-label">
+                            Select Correct Option <span class="required">*</span>
+                        </label>
+
+                        <select name="correct_choice"
+                                id="correct_choice"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Choose the correct answer
+                            </option>
+
+                            <option value="1"
+                                {% if correct_choice == "1" %}selected{% endif %}>
+                                Option A
+                            </option>
+
+                            <option value="2"
+                                {% if correct_choice == "2" %}selected{% endif %}>
+                                Option B
+                            </option>
+
+                            <option value="3"
+                                {% if correct_choice == "3" %}selected{% endif %}>
+                                Option C
+                            </option>
+
+                            <option value="4"
+                                {% if correct_choice == "4" %}selected{% endif %}>
+                                Option D
+                            </option>
+
+                        </select>
+
+                        <div class="help-text">
+                            Only the selected option will be marked as correct.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex flex-wrap justify-content-end gap-2 pt-3 border-top">
+
+                    <a href="{% url 'assessments:quiz_view' quiz.pk %}"
+                       class="btn btn-outline-secondary px-4">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            name="add_another"
+                            value="yes"
+                            class="btn btn-outline-primary px-4">
+
+                        <i class="bi bi-plus-circle me-1"></i>
+                        Save & Add Another
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+
+                        {% if question %}
+                            <i class="bi bi-check-circle me-1"></i>
+                            Update Question
+                        {% else %}
+                            <i class="bi bi-save me-1"></i>
+                            Save Question
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

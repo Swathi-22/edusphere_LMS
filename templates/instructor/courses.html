@@ -1,0 +1,213 @@
+{% extends 'portal_base.html' %}
+
+{% block title %}My Courses | EduSphere{% endblock %}
+
+{% block extra_head %}
+<style>
+    .courses-heading {
+        padding: 28px;
+        margin-bottom: 24px;
+        border: 1px solid #e5eaf5;
+        border-radius: 18px;
+        background: linear-gradient(120deg, #fff 45%, #eef2ff);
+    }
+    .courses-heading h1 {
+        margin-bottom: 6px;
+        font-size: clamp(1.6rem, 3vw, 2rem);
+        font-weight: 750;
+        letter-spacing: -.04em;
+    }
+    .courses-heading p { margin: 0; color: #758198; }
+    .course-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 12px;
+        border: 1px solid #e5eaf5;
+        border-radius: 999px;
+        background: #fff;
+        color: #596780;
+        font-size: .875rem;
+        font-weight: 600;
+    }
+    .instructor-course-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+        gap: 20px;
+    }
+    .instructor-course-card {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid #e5eaf2;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 5px 18px #1c2b4408;
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .instructor-course-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px #1c2b4414;
+    }
+    .instructor-course-cover {
+        position: relative;
+        display: grid;
+        height: 174px;
+        place-items: center;
+        overflow: hidden;
+        background: linear-gradient(135deg, #dce5ff, #ecebff 55%, #dff4f2);
+    }
+    .instructor-course-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .course-cover-placeholder {
+        color: #5268b5;
+        font-size: 3rem;
+        font-weight: 750;
+        letter-spacing: -.06em;
+    }
+    .course-status {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 6px 10px;
+        border: 1px solid #ffffffb8;
+        border-radius: 999px;
+        background: #fff;
+        font-size: .75rem;
+        font-weight: 700;
+    }
+    .status-published { color: #16794c; }
+    .status-pending { color: #9a5a00; }
+    .status-rejected { color: #b42318; }
+    .status-default { color: #526078; }
+    .instructor-course-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        padding: 18px;
+    }
+    .course-category {
+        color: #65728a;
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+    .instructor-course-body h2 {
+        margin: 8px 0;
+        font-size: 1.15rem;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+    .instructor-course-description {
+        min-height: 42px;
+        margin-bottom: 16px;
+        color: #758198;
+        font-size: .9rem;
+    }
+    .course-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        margin-bottom: 16px;
+        color: #596780;
+        font-size: .85rem;
+    }
+    .course-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: auto;
+        padding-top: 15px;
+        border-top: 1px solid #edf0f5;
+    }
+    .course-feedback {
+        margin-bottom: 0;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #fff4f2;
+        color: #9d3329;
+        font-size: .85rem;
+    }
+    .courses-empty {
+        padding: 52px 24px;
+        border: 1px dashed #cbd4e4;
+        border-radius: 16px;
+        background: #fff;
+        text-align: center;
+    }
+    .courses-empty h2 { font-size: 1.25rem; font-weight: 700; }
+    .courses-empty p { color: #758198; }
+    @media (max-width: 575px) {
+        .courses-heading { padding: 22px; }
+        .courses-heading .btn { width: 100%; }
+        .instructor-course-cover { height: 155px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="courses-heading d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+    <div>
+        <h1>My courses</h1>
+        <p>Build your curriculum, manage course details, and track approval status.</p>
+    </div>
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+        <span class="course-count">{{ courses|length }} course{{ courses|length|pluralize }}</span>
+        <a class="btn btn-primary px-4" href="{% url 'instructor_course_create' %}">Create a course</a>
+    </div>
+</section>
+
+{% if courses %}
+    <section class="instructor-course-grid" aria-label="Your courses">
+        {% for c in courses %}
+            <article class="instructor-course-card">
+                <div class="instructor-course-cover">
+                    {% if c.thumbnail %}
+                        <img src="{{ c.thumbnail.url }}" alt="{{ c.title }}">
+                    {% else %}
+                        <span class="course-cover-placeholder" aria-hidden="true">{{ c.title|first|upper }}</span>
+                    {% endif %}
+                    <span class="course-status {% if c.status == 'PUBLISHED' %}status-published{% elif c.status == 'PENDING' %}status-pending{% elif c.status == 'REJECTED' %}status-rejected{% else %}status-default{% endif %}">
+                        {{ c.get_status_display }}
+                    </span>
+                </div>
+                <div class="instructor-course-body">
+                    <div class="course-category">{{ c.category.name }} · {{ c.get_level_display }}</div>
+                    <h2>{{ c.title }}</h2>
+                    <p class="instructor-course-description">{{ c.description|default:"Add a description to introduce this course."|truncatechars:115 }}</p>
+                    <div class="course-details">
+                        <span>₹{{ c.price|floatformat:2 }}</span>
+                        <span>{{ c.duration }} min</span>
+                    </div>
+                    {% if c.rejection_reason %}
+                        <p class="course-feedback mb-3"><strong>Admin feedback:</strong> {{ c.rejection_reason }}</p>
+                    {% endif %}
+                    <div class="course-actions">
+                        <a class="btn btn-sm btn-outline-primary" href="{% url 'instructor_course_content' c.id %}">Manage content</a>
+                        {% if c.status != 'PUBLISHED' %}
+                            <a class="btn btn-sm btn-outline-secondary" href="{% url 'instructor_course_edit' c.id %}">Edit details</a>
+                        {% endif %}
+                        {% if c.status == 'DRAFT' or c.status == 'REJECTED' %}
+                            <form method="post" action="{% url 'instructor_submit_course' c.id %}">
+                                {% csrf_token %}
+                                <button class="btn btn-sm btn-success">Submit for review</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="courses-empty">
+        <h2>Your course library is ready to grow</h2>
+        <p>Create your first course to start building a curriculum for your students.</p>
+        <a class="btn btn-primary px-4" href="{% url 'instructor_course_create' %}">Create your first course</a>
+    </section>
+{% endif %}
+{% endblock %}

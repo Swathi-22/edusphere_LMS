@@ -1,0 +1,367 @@
+
+{% extends "portal_base.html" %}
+
+{% block title %}My Assignments | EduSphere{% endblock %}
+
+{% block extra_head %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: white;
+        padding: 28px;
+        border-radius: 16px;
+    }
+
+    .assignment-card {
+        border: 0;
+        border-radius: 15px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .assignment-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .assignment-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e0e7ff;
+        color: #4338ca;
+        border-radius: 12px;
+        font-size: 20px;
+    }
+
+    .info-label {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .empty-state {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 14px;
+        padding: 50px 20px;
+        text-align: center;
+    }
+
+    .deadline-warning {
+        color: #b45309;
+    }
+
+    .deadline-expired {
+        color: #dc2626;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="page-header mb-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+            <div>
+                <h3 class="fw-bold mb-2">
+                    <i class="bi bi-file-earmark-text me-2"></i>
+                    My Assignments
+                </h3>
+
+                <p class="mb-0 opacity-75">
+                    View your assignments, track deadlines and submit your work.
+                </p>
+            </div>
+
+            <div class="text-end">
+                <div class="small opacity-75">
+                    Total Assignments
+                </div>
+
+                <h2 class="fw-bold mb-0">
+                    {{ assignments|length }}
+                </h2>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                 role="alert">
+
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Assignment List -->
+    <div class="row g-4">
+
+        {% for assignment in assignments %}
+
+            <div class="col-12">
+
+                <div class="card assignment-card">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex flex-wrap justify-content-between gap-3">
+
+                            <!-- Assignment Information -->
+                            <div class="d-flex align-items-start gap-3 flex-grow-1">
+
+                                <div class="assignment-icon">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                </div>
+
+                                <div class="flex-grow-1">
+
+                                    <h5 class="fw-bold mb-1">
+                                        {{ assignment.title }}
+                                    </h5>
+
+                                    <div class="text-muted small mb-3">
+                                        <i class="bi bi-book me-1"></i>
+                                        {{ assignment.course.title }}
+                                    </div>
+
+                                    {% if assignment.instructions %}
+                                        <p class="text-muted mb-3">
+                                            {{ assignment.instructions|truncatewords:25 }}
+                                        </p>
+                                    {% endif %}
+
+                                    <!-- Information -->
+                                    <div class="row g-3">
+
+                                        <div class="col-sm-4">
+
+                                            <div class="info-label">
+                                                DUE DATE
+                                            </div>
+
+                                            <div class="info-value">
+
+                                                {% if assignment.due_date %}
+                                                    {{ assignment.due_date|date:"d M Y, h:i A" }}
+                                                {% else %}
+                                                    No deadline
+                                                {% endif %}
+
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-sm-4">
+
+                                            <div class="info-label">
+                                                MAXIMUM MARKS
+                                            </div>
+
+                                            <div class="info-value">
+                                                {{ assignment.max_marks }}
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-sm-4">
+
+                                            <div class="info-label">
+                                                LESSON
+                                            </div>
+
+                                            <div class="info-value">
+
+                                                {% if assignment.lesson %}
+                                                    {{ assignment.lesson.title }}
+                                                {% else %}
+                                                    General
+                                                {% endif %}
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- Submission Status -->
+                            <div class="text-md-end">
+
+                                {% if assignment.student_submission %}
+
+                                    {% if assignment.student_submission.status == "GRADED" %}
+
+                                        <span class="badge bg-success px-3 py-2">
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Graded
+                                        </span>
+
+                                        <div class="mt-2 fw-bold text-success">
+                                            {{ assignment.student_submission.marks_obtained }}
+                                            / {{ assignment.max_marks }}
+                                        </div>
+
+                                    {% else %}
+
+                                        <span class="badge bg-info text-dark px-3 py-2">
+                                            <i class="bi bi-clock me-1"></i>
+                                            Submitted
+                                        </span>
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    {% if assignment.due_date and assignment.due_date < now %}
+                                        <span class="badge bg-danger px-3 py-2">
+                                            Deadline Passed
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark px-3 py-2">
+                                            Not Submitted
+                                        </span>
+                                    {% endif %}
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        <hr class="my-3">
+
+                        <!-- Footer Actions -->
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+                            <div class="small text-muted">
+
+                                {% if assignment.student_submission %}
+
+                                    Submitted on
+                                    {{ assignment.student_submission.submitted_at|date:"d M Y, h:i A" }}
+
+                                {% else %}
+
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Submit your work before the deadline.
+
+                                {% endif %}
+
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                {% if assignment.attachment %}
+
+                                    <a href="{{ assignment.attachment.url }}"
+                                       target="_blank"
+                                       class="btn btn-outline-secondary btn-sm">
+                                        <i class="bi bi-paperclip me-1"></i>
+                                        Assignment File
+                                    </a>
+
+                                {% endif %}
+
+                                {% if assignment.student_submission %}
+
+                                    {% if assignment.student_submission.status == "GRADED" %}
+
+                                        <a href="{% url 'assessments:submit_assignment' assignment.id %}"
+                                           class="btn btn-outline-primary btn-sm">
+                                            View Submission
+                                        </a>
+
+                                    {% else %}
+
+                                        <a href="{% url 'assessments:submit_assignment' assignment.id %}"
+                                           class="btn btn-primary btn-sm">
+                                            <i class="bi bi-pencil me-1"></i>
+                                            Update Submission
+                                        </a>
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    {% if assignment.due_date and assignment.due_date < now %}
+
+                                        <button class="btn btn-secondary btn-sm"
+                                                disabled>
+                                            Deadline Passed
+                                        </button>
+
+                                    {% else %}
+
+                                        <a href="{% url 'assessments:submit_assignment' assignment.id %}"
+                                           class="btn btn-primary btn-sm">
+                                            <i class="bi bi-upload me-1"></i>
+                                            Submit Assignment
+                                        </a>
+
+                                    {% endif %}
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12">
+
+                <div class="empty-state">
+
+                    <i class="bi bi-journal-check fs-1 text-muted"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        No assignments available
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Assignments from your enrolled courses will appear here.
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

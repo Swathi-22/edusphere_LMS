@@ -1,0 +1,304 @@
+{% extends 'portal_base.html' %}
+
+{% block title %}{{ course.title }} | Course Content{% endblock %}
+
+{% block extra_head %}
+<style>
+    .content-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 28px;
+        margin-bottom: 22px;
+        border: 1px solid #e3e8f4;
+        border-radius: 18px;
+        background: linear-gradient(120deg, #fff 42%, #edf1ff);
+    }
+    .content-hero:after {
+        position: absolute;
+        right: -48px;
+        bottom: -100px;
+        width: 250px;
+        height: 250px;
+        border-radius: 50%;
+        background: #dfe6ff80;
+        content: "";
+        pointer-events: none;
+    }
+    .content-hero-inner {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(180px, 250px);
+        align-items: center;
+        gap: 28px;
+    }
+    .content-hero-art {
+        overflow: hidden;
+        aspect-ratio: 5 / 4;
+        border: 5px solid #ffffffc9;
+        border-radius: 15px;
+        background: linear-gradient(135deg, #dce5ff, #ecebff 55%, #dff4f2);
+        box-shadow: 0 12px 30px #253c801c;
+    }
+    .content-hero-art img { width: 100%; height: 100%; object-fit: cover; }
+    .content-hero-placeholder {
+        display: grid;
+        width: 100%;
+        height: 100%;
+        place-items: center;
+        color: #5369b5;
+        font-size: 4rem;
+        font-weight: 750;
+        letter-spacing: -.06em;
+    }
+    .content-eyebrow {
+        margin-bottom: 8px;
+        color: #5369b5;
+        font-size: .78rem;
+        font-weight: 750;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    .content-hero h1 {
+        margin: 0;
+        font-size: clamp(1.55rem, 3vw, 2.15rem);
+        font-weight: 750;
+        letter-spacing: -.04em;
+    }
+    .content-hero p { max-width: 720px; margin: 9px 0 0; color: #68758d; }
+    .content-hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+    .content-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 19px;
+    }
+    .content-summary span {
+        padding: 7px 11px;
+        border: 1px solid #e4e9f2;
+        border-radius: 999px;
+        background: #ffffffc9;
+        color: #596780;
+        font-size: .82rem;
+        font-weight: 650;
+    }
+    .content-panel {
+        padding: 22px;
+        margin-bottom: 20px;
+        border: 1px solid #e7eaf1;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 5px 20px #1c2b4408;
+    }
+    .content-panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+        margin-bottom: 16px;
+    }
+    .content-panel-heading h2 {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 720;
+    }
+    .content-panel-heading p { margin: 5px 0 0; color: #758198; font-size: .9rem; }
+    .description-copy { margin-bottom: 16px; color: #526078; line-height: 1.7; }
+    .description-copy p:last-child { margin-bottom: 0; }
+    .section-card {
+        overflow: hidden;
+        margin-bottom: 16px;
+        border: 1px solid #e5e9f1;
+        border-radius: 15px;
+        background: #fff;
+    }
+    .section-card:last-child { margin-bottom: 0; }
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 17px 19px;
+        border-bottom: 1px solid #edf0f5;
+        background: #fafbfe;
+    }
+    .section-title-wrap { display: flex; align-items: flex-start; gap: 13px; min-width: 0; }
+    .section-number {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        place-items: center;
+        border-radius: 10px;
+        background: #e9edff;
+        color: #3157d5;
+        font-size: .88rem;
+        font-weight: 750;
+    }
+    .section-heading h3 { margin: 1px 0 3px; font-size: 1rem; font-weight: 700; }
+    .section-heading p { margin: 0; color: #758198; font-size: .84rem; }
+    .lesson-list { padding: 4px 18px; }
+    .lesson-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 0;
+        border-bottom: 1px solid #edf0f5;
+    }
+    .lesson-row:last-child { border-bottom: 0; }
+    .lesson-main { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+    .lesson-icon {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        place-items: center;
+        border-radius: 10px;
+        background: #f0f3f8;
+        color: #63718a;
+        font-size: .78rem;
+        font-weight: 750;
+    }
+    .lesson-main h4 { margin: 1px 0 4px; font-size: .94rem; font-weight: 680; }
+    .lesson-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; color: #758198; font-size: .8rem; }
+    .lesson-preview {
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: #eaf7ef;
+        color: #18764b;
+        font-weight: 650;
+    }
+    .lesson-edit { flex: 0 0 auto; }
+    .section-empty { padding: 17px 0; color: #8792a5; font-size: .9rem; }
+    .curriculum-empty {
+        padding: 38px 22px;
+        border: 1px dashed #cbd4e4;
+        border-radius: 14px;
+        background: #fbfcff;
+        text-align: center;
+    }
+    .curriculum-empty h3 { font-size: 1.05rem; font-weight: 700; }
+    .curriculum-empty p { margin-bottom: 15px; color: #758198; }
+    @media (max-width: 575px) {
+        .content-hero, .content-panel { padding: 20px; }
+        .content-hero-inner { grid-template-columns: 1fr; }
+        .content-hero-art { display: none; }
+        .content-panel-heading, .section-heading { align-items: flex-start; }
+        .section-heading { flex-direction: column; }
+        .lesson-row { align-items: flex-start; }
+        .lesson-edit { padding: 5px 8px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="content-hero">
+    <div class="content-hero-inner">
+        <div>
+            <div class="content-eyebrow">Course workspace</div>
+            <h1>{{ course.title }}</h1>
+            <p>Organize your sections and lessons, update course information, and get your curriculum ready for students.</p>
+            <div class="content-summary">
+                <span>{{ course.category.name }}</span>
+                <span>{{ course.get_level_display }}</span>
+                <span>{{ sections|length }} section{{ sections|length|pluralize }}</span>
+                <span>{{ total_lessons }} lesson{{ total_lessons|pluralize }}</span>
+                <span>{{ course.get_status_display }}</span>
+            </div>
+            <div class="content-hero-actions">
+                <a class="btn btn-primary" href="{% url 'instructor_section_create' course.id %}">Add section</a>
+                {% if course.status != 'PUBLISHED' %}
+                    <a class="btn btn-outline-secondary" href="{% url 'instructor_course_edit' course.id %}">Edit course details</a>
+                {% endif %}
+                <a class="btn btn-light" href="{% url 'instructor_courses' %}">Back to my courses</a>
+            </div>
+        </div>
+        <div class="content-hero-art">
+            {% if course.thumbnail %}
+                <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+            {% else %}
+                <span class="content-hero-placeholder" aria-hidden="true">{{ course.title|first|upper }}</span>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="content-panel">
+    <div class="content-panel-heading">
+        <div>
+            <h2>Course overview</h2>
+            <p>Keep the description clear so students know what they will learn.</p>
+        </div>
+    </div>
+    <div class="description-copy">
+        {% if course.description %}
+            {{ course.description|linebreaks }}
+        {% else %}
+            <p class="muted">No course description added yet.</p>
+        {% endif %}
+    </div>
+    <form method="post" action="{% url 'instructor_generate_description' course.id %}">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-outline-primary">Generate description using Llama</button>
+    </form>
+</section>
+
+<section class="content-panel">
+    <div class="content-panel-heading">
+        <div>
+            <h2>Curriculum</h2>
+            <p>Add lessons to each section and keep the learning flow clear.</p>
+        </div>
+        <a class="btn btn-sm btn-primary" href="{% url 'instructor_section_create' course.id %}">Add section</a>
+    </div>
+
+    {% for section in sections %}
+        <article class="section-card">
+            <div class="section-heading">
+                <div class="section-title-wrap">
+                    <span class="section-number">{{ forloop.counter }}</span>
+                    <div>
+                        <h3>{{ section.title }}</h3>
+                        <p>{{ section.description|default:"Section" }} · {{ section.lessons.all|length }} lesson{{ section.lessons.all|length|pluralize }}</p>
+                    </div>
+                </div>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'instructor_lesson_create' section.id %}">Add lesson</a>
+            </div>
+            <div class="lesson-list">
+                {% for lesson in section.lessons.all %}
+                    <div class="lesson-row">
+                        <div class="lesson-main">
+                            <span class="lesson-icon">{{ lesson.order }}</span>
+                            <div>
+                                <h4>{{ lesson.title }}</h4>
+                                <div class="lesson-meta">
+                                    <span>{{ lesson.duration_minutes }} min</span>
+                                    {% if lesson.video %}
+                                        <span>Video uploaded</span>
+                                    {% elif lesson.video_url %}
+                                        <span>Video link added</span>
+                                    {% else %}
+                                        <span>No video</span>
+                                    {% endif %}
+                                    {% if lesson.is_preview %}<span class="lesson-preview">Preview</span>{% endif %}
+                                    {% if lesson.transcript %}<span>Transcript available</span>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <a class="btn btn-sm btn-outline-secondary lesson-edit" href="{% url 'instructor_lesson_edit' lesson.id %}">Edit</a>
+                    </div>
+                {% empty %}
+                    <div class="section-empty">No lessons in this section yet.</div>
+                {% endfor %}
+            </div>
+        </article>
+    {% empty %}
+        <div class="curriculum-empty">
+            <h3>Start building your curriculum</h3>
+            <p>Create a section first, then add lessons and videos to it.</p>
+            <a class="btn btn-primary" href="{% url 'instructor_section_create' course.id %}">Create your first section</a>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

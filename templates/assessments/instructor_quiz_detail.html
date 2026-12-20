@@ -1,0 +1,456 @@
+
+{% extends "portal_base.html" %}
+
+{% block title %}Quiz Details | EduSphere{% endblock %}
+
+{% block extra_head %}
+<style>
+    .quiz-header {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: white;
+        padding: 28px;
+        border-radius: 16px;
+    }
+
+    .detail-card {
+        border: 0;
+        border-radius: 15px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+    }
+
+    .info-label {
+        color: #64748b;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #1e293b;
+        font-weight: 600;
+    }
+
+    .question-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 16px;
+        background: #fff;
+    }
+
+    .question-number {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e0e7ff;
+        color: #4338ca;
+        border-radius: 10px;
+        font-weight: 700;
+    }
+
+    .choice-item {
+        background: #f8fafc;
+        border-radius: 8px;
+        padding: 10px 13px;
+        margin-bottom: 8px;
+    }
+
+    .correct-choice {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+    }
+
+    .empty-state {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 35px 20px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="quiz-header mb-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+            <div>
+                <div class="small opacity-75 mb-2">
+                    Instructor / Quizzes / Details
+                </div>
+
+                <h3 class="fw-bold mb-2">
+                    {{ quiz.title }}
+                </h3>
+
+                <p class="mb-0 opacity-75">
+                    {{ quiz.course.title }}
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a href="{% url 'assessments:add_question' quiz.pk %}"
+                   class="btn btn-warning">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Add Question
+                </a>
+
+                <a href="{% url 'assessments:quiz_edit' quiz.pk %}"
+                   class="btn btn-light">
+                    <i class="bi bi-pencil-square me-1"></i>
+                    Edit Quiz
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Main Content -->
+        <div class="col-lg-8">
+
+            <!-- Quiz Information -->
+            <div class="card detail-card mb-4">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        <i class="bi bi-info-circle text-primary me-2"></i>
+                        Quiz Information
+                    </h5>
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <div class="info-label">Course</div>
+                            <div class="info-value">
+                                {{ quiz.course.title }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Related Lesson</div>
+                            <div class="info-value">
+                                {% if quiz.lesson %}
+                                    {{ quiz.lesson.title }}
+                                {% else %}
+                                    <span class="text-muted">Not specified</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Duration</div>
+                            <div class="info-value">
+                                {{ quiz.duration_minutes }} minutes
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Passing Marks</div>
+                            <div class="info-value">
+                                {{ quiz.passing_marks }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Maximum Attempts</div>
+                            <div class="info-value">
+                                {{ quiz.max_attempts }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Total Questions</div>
+                            <div class="info-value">
+                                {{ questions|length }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Correct Answers Visibility</div>
+
+                            {% if quiz.show_correct_answers %}
+                                <span class="badge bg-success">
+                                    Enabled
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    Disabled
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="info-label">Publication Status</div>
+
+                            {% if quiz.is_published %}
+                                <span class="badge bg-success">
+                                    Published
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    Draft
+                                </span>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    {% if quiz.description %}
+
+                        <hr class="my-4">
+
+                        <h6 class="fw-bold mb-2">
+                            Description
+                        </h6>
+
+                        <p class="text-muted mb-0">
+                            {{ quiz.description|linebreaksbr }}
+                        </p>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <!-- Questions -->
+            <div class="card detail-card">
+
+                <div class="card-header bg-white border-0 p-4">
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                        <div>
+                            <h5 class="fw-bold mb-1">
+                                <i class="bi bi-list-ol text-primary me-2"></i>
+                                Quiz Questions
+                            </h5>
+
+                            <small class="text-muted">
+                                Manage questions and answer choices
+                            </small>
+                        </div>
+
+                        <a href="{% url 'assessments:add_question' quiz.pk %}"
+                           class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus-lg me-1"></i>
+                            Add Question
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="card-body p-4">
+
+                    {% if questions %}
+
+                        {% for question in questions %}
+
+                            <div class="question-card">
+
+                                <!-- Question Heading -->
+                                <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+
+                                    <div class="d-flex align-items-start gap-3">
+
+                                        <div class="question-number">
+                                            {{ forloop.counter }}
+                                        </div>
+
+                                        <div>
+                                            <h6 class="fw-bold mb-2">
+                                                {{ question.question_text }}
+                                            </h6>
+
+                                            <span class="badge bg-primary-subtle text-primary">
+                                                {{ question.marks }} Marks
+                                            </span>
+                                        </div>
+
+                                    </div>
+
+                                    <a href="{% url 'assessments:question_edit' question.pk %}"
+                                       class="btn btn-sm btn-outline-secondary"
+                                       title="Edit Question">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                </div>
+
+                                <!-- Answer Choices -->
+                                <div class="ms-md-5">
+
+                                    {% for choice in question.choices.all %}
+
+                                        <div class="choice-item
+                                            {% if choice.is_correct %}
+                                                correct-choice
+                                            {% endif %}">
+
+                                            <div class="d-flex justify-content-between align-items-center gap-2">
+
+                                                <span>
+                                                    {{ forloop.counter }}.
+                                                    {{ choice.choice_text }}
+                                                </span>
+
+                                                {% if choice.is_correct %}
+                                                    <span class="badge bg-success">
+                                                        <i class="bi bi-check-circle me-1"></i>
+                                                        Correct Answer
+                                                    </span>
+                                                {% endif %}
+
+                                            </div>
+
+                                        </div>
+
+                                    {% empty %}
+
+                                        <p class="text-muted small">
+                                            No choices added for this question.
+                                        </p>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="empty-state">
+
+                            <i class="bi bi-question-circle fs-1 text-muted"></i>
+
+                            <h6 class="fw-bold mt-3">
+                                No questions added yet
+                            </h6>
+
+                            <p class="text-muted mb-3">
+                                Add questions to make this quiz available to students.
+                            </p>
+
+                            <a href="{% url 'assessments:add_question' quiz.pk %}"
+                               class="btn btn-primary">
+                                <i class="bi bi-plus-circle me-1"></i>
+                                Add First Question
+                            </a>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+
+            <!-- Summary -->
+            <div class="card detail-card mb-4">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        Quiz Summary
+                    </h5>
+
+                    <div class="p-3 bg-light rounded-3 mb-3">
+
+                        <div class="info-label">
+                            Total Questions
+                        </div>
+
+                        <h3 class="fw-bold mb-0">
+                            {{ questions|length }}
+                        </h3>
+
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 mb-3">
+
+                        <div class="info-label">
+                            Total Marks
+                        </div>
+
+                        <h3 class="fw-bold mb-0">
+                            {{ total_marks }}
+                        </h3>
+
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3">
+
+                        <div class="info-label">
+                            Time Limit
+                        </div>
+
+                        <h3 class="fw-bold mb-0">
+                            {{ quiz.duration_minutes }}
+                            <small class="fs-6 text-muted">Minutes</small>
+                        </h3>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card detail-card">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-3">
+                        Quick Actions
+                    </h5>
+
+                    <div class="d-grid gap-2">
+
+                        <a href="{% url 'assessments:add_question' quiz.pk %}"
+                           class="btn btn-outline-primary text-start">
+                            <i class="bi bi-plus-circle me-2"></i>
+                            Add Question
+                        </a>
+
+                        <a href="{% url 'assessments:quiz_edit' quiz.pk %}"
+                           class="btn btn-outline-secondary text-start">
+                            <i class="bi bi-pencil-square me-2"></i>
+                            Edit Quiz
+                        </a>
+
+                        <a href="{% url 'assessments:instructor_dashboard' %}"
+                           class="btn btn-outline-secondary text-start">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            Back to Dashboard
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

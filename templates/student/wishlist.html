@@ -1,0 +1,223 @@
+{% extends 'portal_base.html' %}
+
+{% block title %}My Wishlist | EduSphere{% endblock %}
+
+{% block extra_head %}
+<style>
+    .wishlist-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 20px;
+        padding: 26px 28px;
+        margin-bottom: 22px;
+        border: 1px solid #e3e8f4;
+        border-radius: 18px;
+        background: linear-gradient(115deg, #fff 45%, #edf1ff);
+    }
+    .wishlist-heading h1 {
+        margin: 0;
+        color: #202638;
+        font-size: clamp(1.65rem, 3vw, 2.1rem);
+        font-weight: 750;
+        letter-spacing: -.04em;
+    }
+    .wishlist-heading p { margin: 7px 0 0; color: #758198; }
+    .wishlist-count {
+        flex: 0 0 auto;
+        padding: 8px 12px;
+        border: 1px solid #e3e8f4;
+        border-radius: 999px;
+        background: #fff;
+        color: #596780;
+        font-size: .85rem;
+        font-weight: 650;
+    }
+    .wishlist-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+        gap: 20px;
+    }
+    .wishlist-card {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid #e5eaf2;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 5px 18px #1c2b4408;
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .wishlist-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px #1c2b4414;
+    }
+    .wishlist-cover {
+        position: relative;
+        display: grid;
+        height: 180px;
+        place-items: center;
+        overflow: hidden;
+        background: linear-gradient(135deg, #dce5ff, #ecebff 55%, #dff4f2);
+    }
+    .wishlist-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .wishlist-cover-placeholder {
+        color: #5369b5;
+        font-size: 3.5rem;
+        font-weight: 780;
+        letter-spacing: -.07em;
+    }
+    .wishlist-category {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        max-width: calc(100% - 24px);
+        overflow: hidden;
+        padding: 6px 10px;
+        border: 1px solid #ffffffb8;
+        border-radius: 999px;
+        background: #fff;
+        color: #526078;
+        font-size: .73rem;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .wishlist-card-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        padding: 18px;
+    }
+    .wishlist-course-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        color: #758198;
+        font-size: .79rem;
+    }
+    .wishlist-card h2 {
+        display: -webkit-box;
+        min-height: 48px;
+        overflow: hidden;
+        margin: 9px 0 7px;
+        color: #202638;
+        font-size: 1.08rem;
+        font-weight: 720;
+        line-height: 1.4;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+    .wishlist-description {
+        min-height: 40px;
+        margin: 0 0 14px;
+        color: #758198;
+        font-size: .86rem;
+        line-height: 1.5;
+    }
+    .wishlist-card-bottom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding-top: 13px;
+        border-top: 1px solid #edf0f5;
+    }
+    .wishlist-price { color: #202638; font-size: 1.18rem; font-weight: 750; }
+    .wishlist-saved { color: #8a94a7; font-size: .74rem; }
+    .wishlist-actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-top: 14px; }
+    .wishlist-actions form { min-width: 0; }
+    .wishlist-actions .btn { width: 100%; }
+    .wishlist-remove {
+        width: 40px !important;
+        padding-inline: 8px;
+        color: #9c3d46;
+    }
+    .wishlist-empty {
+        padding: 54px 24px;
+        border: 1px dashed #cbd4e4;
+        border-radius: 17px;
+        background: #fff;
+        text-align: center;
+    }
+    .wishlist-empty-icon {
+        display: grid;
+        width: 58px;
+        height: 58px;
+        margin: 0 auto 15px;
+        place-items: center;
+        border-radius: 18px;
+        background: #eef1ff;
+        color: #5369b5;
+        font-size: 1.55rem;
+    }
+    .wishlist-empty h2 { color: #202638; font-size: 1.2rem; font-weight: 720; }
+    .wishlist-empty p { max-width: 420px; margin: 7px auto 18px; color: #758198; }
+    @media (max-width: 575px) {
+        .wishlist-heading { align-items: flex-start; padding: 21px; }
+        .wishlist-heading { flex-direction: column; }
+        .wishlist-cover { height: 165px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="wishlist-heading">
+    <div>
+        <h1>My wishlist</h1>
+        <p>Keep track of courses you’d like to explore.</p>
+    </div>
+    <span class="wishlist-count">{{ items|length }} saved course{{ items|length|pluralize }}</span>
+</header>
+
+{% if items %}
+    <section class="wishlist-grid" aria-label="Saved courses">
+        {% for item in items %}
+            <article class="wishlist-card">
+                <div class="wishlist-cover">
+                    {% if item.course.thumbnail %}
+                        <img src="{{ item.course.thumbnail.url }}" alt="{{ item.course.title }}">
+                    {% else %}
+                        <span class="wishlist-cover-placeholder" aria-hidden="true">{{ item.course.title|first|upper }}</span>
+                    {% endif %}
+                    <span class="wishlist-category">{{ item.course.category.name }}</span>
+                </div>
+                <div class="wishlist-card-body">
+                    <div class="wishlist-course-meta">
+                        <span>{{ item.course.get_level_display }}</span>
+                        <span>{{ item.course.duration }} min</span>
+                        <span>By {{ item.course.instructor.get_full_name|default:item.course.instructor.username }}</span>
+                    </div>
+                    <h2>{{ item.course.title }}</h2>
+                    <p class="wishlist-description">{{ item.course.description|default:"Explore the course to see its curriculum and details."|truncatechars:95 }}</p>
+                    <div class="wishlist-card-bottom">
+                        <span class="wishlist-price">{% if item.course.price == 0 %}Free{% else %}₹{{ item.course.price|floatformat:2 }}{% endif %}</span>
+                        <span class="wishlist-saved">Saved {{ item.created_at|date:"M j, Y" }}</span>
+                    </div>
+                    <div class="wishlist-actions">
+                        <a class="btn btn-primary btn-sm" href="{% url 'course_detail' item.course.slug %}">View course</a>
+                        <form method="post" action="{% url 'cart_add' item.course.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="student_cart">
+                            <button class="btn btn-outline-primary btn-sm" type="submit">Add to cart</button>
+                        </form>
+                        <form method="post" action="{% url 'wishlist_toggle' item.course.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="student_wishlist">
+                            <button class="btn btn-outline-secondary btn-sm wishlist-remove" type="submit" aria-label="Remove {{ item.course.title }} from wishlist" title="Remove from wishlist">&times;</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="wishlist-empty">
+        <div class="wishlist-empty-icon" aria-hidden="true">&#9825;</div>
+        <h2>Your wishlist is waiting for its first course</h2>
+        <p>Explore the catalogue and save courses here to come back to them later.</p>
+        <a class="btn btn-primary px-4" href="{% url 'course_catalogue' %}">Explore courses</a>
+    </section>
+{% endif %}
+{% endblock %}

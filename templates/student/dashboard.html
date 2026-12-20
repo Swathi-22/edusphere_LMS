@@ -1,0 +1,323 @@
+{% extends 'portal_base.html' %}
+
+{% block title %}Student Dashboard | EduSphere{% endblock %}
+
+{% block extra_head %}
+<style>
+    .student-welcome {
+        position: relative;
+        overflow: hidden;
+        padding: 29px;
+        margin-bottom: 22px;
+        border: 1px solid #292039;
+        border-radius: 18px;
+        background:
+            radial-gradient(circle at 85% 12%, #913cff55, transparent 32%),
+            linear-gradient(125deg, #100e16, #21152f 58%, #321b4b);
+        color: #fff;
+    }
+    .student-welcome:after {
+        position: absolute;
+        right: -66px;
+        bottom: -180px;
+        width: 300px;
+        height: 300px;
+        border: 35px solid #ffffff0e;
+        border-radius: 50%;
+        content: "";
+        pointer-events: none;
+    }
+    .student-welcome-content { position: relative; z-index: 1; }
+    .student-welcome-kicker { color: #d3a9ff; font-size: .76rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .student-welcome h1 { margin: 7px 0; font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 750; letter-spacing: -.04em; }
+    .student-welcome p { margin: 0; color: #d7d0e1; }
+    .student-welcome-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+    .student-welcome .btn-outline-light { border-color: #ffffff70; color: #fff; }
+    .student-welcome .btn-outline-light:hover { background: #ffffff15; }
+    .student-welcome .btn-primary,
+    .learning-empty .btn-primary { border-color: #8b45d5; background: linear-gradient(135deg, #9b4de0, #7133bd); box-shadow: 0 7px 18px #772bbd40; }
+    .student-welcome .btn-primary:hover,
+    .learning-empty .btn-primary:hover { border-color: #a45ce8; background: linear-gradient(135deg, #a45ce8, #8142ce); }
+    .student-stat-link { display: block; height: 100%; color: inherit; text-decoration: none; }
+    .student-stat {
+        height: 100%;
+        padding: 18px;
+        border: 1px solid #e9e3f0;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 5px 18px #1c2b4408;
+        transition: transform .16s ease, box-shadow .16s ease;
+    }
+    .student-stat-link:hover .student-stat { transform: translateY(-2px); border-color: #d9c2f0; box-shadow: 0 10px 24px #642c8b18; }
+    .student-stat-label { color: #756b80; font-size: .84rem; font-weight: 600; }
+    .student-stat-value { margin-top: 7px; color: #241a2e; font-size: 1.8rem; font-weight: 760; line-height: 1; }
+    .student-stat-note { margin-top: 7px; color: #8b8295; font-size: .73rem; }
+    .student-section-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin: 28px 0 15px; }
+    .student-section-heading h2 { margin: 0; color: #202638; font-size: 1.25rem; font-weight: 730; }
+    .student-section-heading p { margin: 5px 0 0; color: #758198; font-size: .88rem; }
+    .learning-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 18px; }
+    .learning-card {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid #e5eaf2;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 5px 18px #1c2b4408;
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .learning-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px #1c2b4414; }
+    .learning-cover {
+        display: grid;
+        height: 160px;
+        place-items: center;
+        overflow: hidden;
+        background: linear-gradient(135deg, #eee0ff, #e8dcf5 55%, #f5eafa);
+    }
+    .learning-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .learning-cover-placeholder { color: #773bb1; font-size: 3.2rem; font-weight: 780; letter-spacing: -.07em; }
+    .learning-card-body { display: flex; flex: 1; flex-direction: column; padding: 17px; }
+    .learning-course-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; color: #68758d; font-size: .75rem; }
+    .learning-course-meta span { padding: 4px 8px; border-radius: 999px; background: #f1f3f8; }
+    .learning-card h3 { margin: 9px 0 14px; color: #202638; font-size: 1.02rem; font-weight: 720; line-height: 1.4; }
+    .learning-progress-heading { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; color: #68758d; font-size: .77rem; }
+    .learning-progress-heading strong { color: #39445a; }
+    .learning-progress {
+        display: block;
+        width: 100%;
+        height: 8px;
+        overflow: hidden;
+        border: 0;
+        border-radius: 999px;
+        appearance: none;
+        background: #e9edf5;
+    }
+    .learning-progress::-webkit-progress-bar { border-radius: 999px; background: #e9edf5; }
+    .learning-progress::-webkit-progress-value { border-radius: 999px; background: linear-gradient(90deg, #793ac1, #b26aeb); }
+    .learning-progress::-moz-progress-bar { border-radius: 999px; background: linear-gradient(90deg, #793ac1, #b26aeb); }
+    .learning-card .btn-outline-primary,
+    .student-section-heading .btn-outline-primary { border-color: #8b45d5; color: #7133ad; }
+    .learning-card .btn-outline-primary:hover,
+    .student-section-heading .btn-outline-primary:hover { border-color: #7133ad; background: #7133ad; color: #fff; }
+    .learning-progress-note { margin: 6px 0 14px; color: #8792a5; font-size: .75rem; }
+    .learning-progress-empty { padding: 8px 0 14px; color: #8792a5; font-size: .77rem; }
+    .learning-empty {
+        position: relative;
+        display: grid;
+        width: 100%;
+        grid-column: 1 / -1;
+        min-height: 290px;
+        grid-template-columns: minmax(0, 1.15fr) minmax(230px, .85fr);
+        align-items: center;
+        gap: 30px;
+        overflow: hidden;
+        padding: clamp(24px, 5vw, 48px);
+        border: 1px solid #352442;
+        border-radius: 22px;
+        background:
+            radial-gradient(ellipse at 83% 18%, #8a38c94d 0, transparent 38%),
+            radial-gradient(ellipse at 100% 100%, #411d5e8c 0, transparent 48%),
+            linear-gradient(115deg, #111016, #19131f 58%, #21142c);
+        box-shadow: 0 16px 42px #24102e24;
+    }
+    .learning-empty-copy { position: relative; z-index: 1; max-width: 470px; }
+    .learning-empty-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+        color: #d3a9ff;
+        font-size: .73rem;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+    .learning-empty-kicker:before { width: 22px; height: 2px; border-radius: 2px; background: #b46bea; content: ""; }
+    .learning-empty h3 { margin: 0; color: #fff; font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 780; letter-spacing: -.04em; }
+    .learning-empty p { max-width: 410px; margin: 10px 0 20px; color: #c2bacb; line-height: 1.7; }
+    .learning-empty-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .learning-empty .btn { padding: 10px 17px; border-radius: 9px; font-weight: 650; }
+    .learning-empty-points { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 18px 0 0; padding: 0; color: #c2bacb; font-size: .76rem; list-style: none; }
+    .learning-empty-points li:before { margin-right: 6px; color: #c58af0; content: "✓"; font-weight: 800; }
+    .learning-empty-art {
+        position: relative;
+        display: grid;
+        min-height: 205px;
+        place-items: center;
+        isolation: isolate;
+    }
+    .learning-empty-orbit {
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        border: 1px solid #b66be933;
+        border-radius: 50%;
+        background: #a950e00d;
+    }
+    .learning-empty-orbit:before,
+    .learning-empty-orbit:after { position: absolute; border: 1px solid #b66be933; border-radius: 50%; content: ""; }
+    .learning-empty-orbit:before { inset: 17px; }
+    .learning-empty-orbit:after { inset: 36px; }
+    .learning-empty-note {
+        position: relative;
+        width: min(100%, 235px);
+        padding: 17px;
+        border: 1px solid #eee8f3;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 15px 38px #273c6d1a;
+        transform: rotate(-3deg);
+    }
+    .learning-empty-note-top { display: flex; align-items: center; gap: 10px; }
+    .learning-empty-note-icon {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        place-items: center;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #f0e2ff, #e6d1f6);
+        color: #7133ad;
+        font-size: 1.15rem;
+        font-weight: 800;
+    }
+    .learning-empty-note-label { color: #8a94a8; font-size: .66rem; }
+    .learning-empty-note-title { margin-top: 2px; color: #30394f; font-size: .82rem; font-weight: 750; }
+    .learning-empty-note-bar { height: 6px; margin-top: 16px; overflow: hidden; border-radius: 9px; background: #edf0f7; }
+    .learning-empty-note-bar:after { display: block; width: 42%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #793ac1, #b26aeb); content: ""; }
+    .learning-empty-float {
+        position: absolute;
+        z-index: 1;
+        padding: 8px 11px;
+        border: 1px solid #eee8f3;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 8px 22px #273c6d12;
+        color: #594c65;
+        font-size: .68rem;
+        font-weight: 700;
+    }
+    .learning-empty-float-top { top: 16px; right: 3%; }
+    .learning-empty-float-bottom { bottom: 13px; left: 2%; }
+    @media (max-width: 575px) {
+        .student-welcome { padding: 22px; }
+        .student-welcome-actions .btn { flex: 1; }
+        .student-section-heading { align-items: flex-start; }
+        .learning-cover { height: 145px; }
+        .learning-empty { grid-template-columns: 1fr; gap: 10px; padding: 25px 22px; }
+        .learning-empty-art { min-height: 175px; }
+        .learning-empty-orbit { width: 160px; height: 160px; }
+        .learning-empty-float-top { top: 3px; }
+        .learning-empty-float-bottom { bottom: 0; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="student-welcome">
+    <div class="student-welcome-content">
+        <div class="student-welcome-kicker">Your learning space</div>
+        <h1>Welcome back, {{ user.first_name|default:user.username }}</h1>
+        <p>Pick up where you left off, discover a new course, or ask the tutor about a tricky topic.</p>
+        <div class="student-welcome-actions">
+            <a href="{% url 'course_catalogue' %}" class="btn btn-primary px-4">Explore courses</a>
+            <a href="{% url 'student_doubt_clearance' %}" class="btn btn-outline-light">Ask the AI tutor</a>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3" aria-label="Your learning activity">
+    <div class="col-6 col-lg-3">
+        <a class="student-stat-link" href="{% url 'student_my_learning' %}">
+            <div class="student-stat"><div class="student-stat-label">My courses</div><div class="student-stat-value">{{ enrollments|length }}</div><div class="student-stat-note">Enrolled and ready</div></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="student-stat-link" href="{% url 'student_my_learning' %}">
+            <div class="student-stat"><div class="student-stat-label">Learning progress</div><div class="student-stat-value">{{ overall_progress }}%</div><div class="student-stat-note">{{ completed_lessons }} of {{ total_lessons }} lessons complete</div></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="student-stat-link" href="{% url 'student_wishlist' %}">
+            <div class="student-stat"><div class="student-stat-label">Wishlist</div><div class="student-stat-value">{{ wishlist_count }}</div></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="student-stat-link" href="{% url 'student_cart' %}">
+            <div class="student-stat"><div class="student-stat-label">Cart</div><div class="student-stat-value">{{ cart_count }}</div></div>
+        </a>
+    </div>
+</section>
+
+<section>
+    <div class="student-section-heading">
+        <div>
+            <h2>Continue learning</h2>
+            <p>Your enrolled courses are ready when you are.</p>
+        </div>
+        <a href="{% url 'student_my_learning' %}" class="btn btn-sm btn-outline-primary">View all courses</a>
+    </div>
+    <div class="learning-grid">
+        {% for enrollment in enrollments %}
+            <article class="learning-card">
+                <div class="learning-cover">
+                    {% if enrollment.course.thumbnail %}
+                        <img src="{{ enrollment.course.thumbnail.url }}" alt="{{ enrollment.course.title }}">
+                    {% else %}
+                        <span class="learning-cover-placeholder" aria-hidden="true">{{ enrollment.course.title|first|upper }}</span>
+                    {% endif %}
+                </div>
+                <div class="learning-card-body">
+                    <div class="learning-course-meta">
+                        <span>{{ enrollment.course.category.name }}</span>
+                        <span>{{ enrollment.course.get_level_display }}</span>
+                    </div>
+                    <h3>{{ enrollment.course.title }}</h3>
+                    {% if enrollment.total_lessons %}
+                        <div class="learning-progress-heading">
+                            <span>Course progress</span>
+                            <strong>{{ enrollment.progress_percentage }}%</strong>
+                        </div>
+                        <progress class="learning-progress" value="{{ enrollment.progress_percentage }}" max="100" aria-label="Progress in {{ enrollment.course.title }}">{{ enrollment.progress_percentage }}%</progress>
+                        <p class="learning-progress-note">{{ enrollment.completed_lessons }} of {{ enrollment.total_lessons }} lessons completed</p>
+                    {% else %}
+                        <p class="learning-progress-empty">Course curriculum is being prepared.</p>
+                    {% endif %}
+                    <a class="btn btn-outline-primary btn-sm" href="{% url 'student_learn_course' enrollment.course.id %}">Continue learning</a>
+                </div>
+            </article>
+        {% empty %}
+            <div class="learning-empty">
+                <div class="learning-empty-copy">
+                    <div class="learning-empty-kicker">Your next chapter</div>
+                    <h3>Your learning journey starts here</h3>
+                    <p>Find a course that sparks your curiosity. Enroll to build new skills and track your progress right here.</p>
+                    <div class="learning-empty-actions">
+                        <a class="btn btn-primary" href="{% url 'course_catalogue' %}">Explore courses <span aria-hidden="true">→</span></a>
+                    </div>
+                    <ul class="learning-empty-points" aria-label="Learning benefits">
+                        <li>Learn at your pace</li>
+                        <li>Track your progress</li>
+                    </ul>
+                </div>
+                <div class="learning-empty-art" aria-hidden="true">
+                    <div class="learning-empty-orbit"></div>
+                    <div class="learning-empty-float learning-empty-float-top">✦ Discover something new</div>
+                    <div class="learning-empty-note">
+                        <div class="learning-empty-note-top">
+                            <div class="learning-empty-note-icon">E</div>
+                            <div>
+                                <div class="learning-empty-note-label">YOUR NEXT COURSE</div>
+                                <div class="learning-empty-note-title">A skill in the making</div>
+                            </div>
+                        </div>
+                        <div class="learning-empty-note-bar"></div>
+                    </div>
+                    <div class="learning-empty-float learning-empty-float-bottom">Ready when you are</div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

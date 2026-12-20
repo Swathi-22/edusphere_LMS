@@ -1,0 +1,13 @@
+{% extends 'admin/base.html' %}
+{% block title %}Course catalogue{% endblock %}{% block breadcrumb %}Course catalogue{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">LEARNING CONTENT</span><h1>Course catalogue</h1><p>Review submissions and monitor the courses available on your platform.</p></div><span class="count-chip"><i class="bi bi-journals"></i> {{ page_obj.paginator.count }} courses</span></div>
+<section class="panel">
+<form method="get" class="filter-bar"><div class="search-box"><i class="bi bi-search"></i><input class="form-control" type="search" name="search" value="{{ search }}" placeholder="Search course, instructor or category..." aria-label="Search courses"></div><select name="status" class="form-select" aria-label="Filter courses by status"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i> Apply</button><a class="btn btn-light" href="{% url 'accounts:admin_courses' %}">Reset</a></form>
+<div class="table-responsive"><table class="table data-table align-middle"><thead><tr><th>COURSE</th><th>CATEGORY</th><th>INSTRUCTOR</th><th>LEVEL</th><th>PRICE</th><th>STATUS</th><th class="text-end">REVIEW</th></tr></thead><tbody>
+{% for item in page_obj %}<tr><td><div class="course-cell">{% if item.thumbnail %}<img src="{{ item.thumbnail.url }}" alt="">{% else %}<span class="course-thumb"><i class="bi bi-journal-richtext"></i></span>{% endif %}<div><strong>{{ item.title }}</strong><small>Added {{ item.created_at|date:"d M Y" }}</small></div></div></td><td>{{ item.category.name }}</td><td>{{ item.instructor.get_full_name|default:item.instructor.username }}</td><td>{{ item.get_level_display }}</td><td>₹{{ item.price|floatformat:2 }}</td><td><span class="status {% if item.status == 'PUBLISHED' %}status-green{% elif item.status == 'PENDING' %}status-orange{% elif item.status == 'REJECTED' %}status-red{% else %}status-muted{% endif %}">{{ item.get_status_display }}</span></td><td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:admin_course_review' item.pk %}">View details <i class="bi bi-arrow-up-right ms-1"></i></a></td></tr>
+{% empty %}<tr><td colspan="7" class="empty-state">No courses match your filters.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include 'admin/partials/pagination.html' %}
+</section>
+{% endblock %}

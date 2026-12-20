@@ -1,0 +1,407 @@
+
+{% extends "portal_base.html" %}
+
+{% block title %}
+    {% if quiz %}Edit Quiz{% else %}Create Quiz{% endif %} | EduSphere
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    .quiz-header {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: white;
+        padding: 28px;
+        border-radius: 16px;
+    }
+
+    .quiz-card {
+        border: 0;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #334155;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 9px;
+        padding: 11px 13px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #818cf8;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+
+    .section-title {
+        color: #334155;
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .help-text {
+        color: #64748b;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .required {
+        color: #dc3545;
+    }
+
+    .settings-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="quiz-header mb-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+            <div>
+                <h3 class="fw-bold mb-2">
+                    {% if quiz %}
+                        <i class="bi bi-pencil-square me-2"></i>
+                        Edit Quiz
+                    {% else %}
+                        <i class="bi bi-patch-question me-2"></i>
+                        Create Quiz
+                    {% endif %}
+                </h3>
+
+                <p class="mb-0 opacity-75">
+                    {% if quiz %}
+                        Update quiz information and assessment settings.
+                    {% else %}
+                        Create an interactive quiz to evaluate your students.
+                    {% endif %}
+                </p>
+            </div>
+
+            <a href="{% url 'assessments:instructor_dashboard' %}"
+               class="btn btn-light">
+                <i class="bi bi-arrow-left me-1"></i>
+                Back to Dashboard
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Quiz Form -->
+    <div class="card quiz-card">
+
+        <div class="card-body p-4 p-md-5">
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <!-- Non-field Errors -->
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Course Information -->
+                <h5 class="section-title">
+                    <i class="bi bi-book text-primary me-2"></i>
+                    Course Information
+                </h5>
+
+                <div class="row g-4 mb-4">
+
+                    <!-- Course -->
+                    <div class="col-md-6">
+
+                        <label for="course" class="form-label">
+                            Select Course <span class="required">*</span>
+                        </label>
+
+                        <select name="course"
+                                id="course"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Choose a course
+                            </option>
+
+                            {% for course in courses %}
+
+                                <option value="{{ course.id }}"
+                                    {% if quiz and quiz.course_id == course.id %}
+                                        selected
+                                    {% elif selected_course|stringformat:"s" == course.id|stringformat:"s" %}
+                                        selected
+                                    {% endif %}>
+                                    {{ course.title }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <div class="help-text">
+                            Select the course for which you are creating this quiz.
+                        </div>
+
+                    </div>
+
+                    <!-- Lesson -->
+                    <div class="col-md-6">
+
+                        <label for="{{ form.lesson.id_for_label }}"
+                               class="form-label">
+                            Related Lesson
+                        </label>
+
+                        {{ form.lesson }}
+
+                        {% for error in form.lesson.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                        <div class="help-text">
+                            Optionally associate the quiz with a particular lesson.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Basic Details -->
+                <h5 class="section-title">
+                    <i class="bi bi-card-text text-primary me-2"></i>
+                    Quiz Details
+                </h5>
+
+                <div class="row g-4 mb-4">
+
+                    <!-- Title -->
+                    <div class="col-12">
+
+                        <label for="{{ form.title.id_for_label }}"
+                               class="form-label">
+                            Quiz Title <span class="required">*</span>
+                        </label>
+
+                        {{ form.title }}
+
+                        {% for error in form.title.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Description -->
+                    <div class="col-12">
+
+                        <label for="{{ form.description.id_for_label }}"
+                               class="form-label">
+                            Description
+                        </label>
+
+                        {{ form.description }}
+
+                        {% for error in form.description.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                        <div class="help-text">
+                            Briefly explain what students will be tested on.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Quiz Configuration -->
+                <h5 class="section-title">
+                    <i class="bi bi-sliders text-primary me-2"></i>
+                    Quiz Configuration
+                </h5>
+
+                <div class="row g-4 mb-4">
+
+                    <!-- Duration -->
+                    <div class="col-md-6">
+
+                        <label for="{{ form.duration_minutes.id_for_label }}"
+                               class="form-label">
+                            Duration (Minutes) <span class="required">*</span>
+                        </label>
+
+                        {{ form.duration_minutes }}
+
+                        {% for error in form.duration_minutes.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                        <div class="help-text">
+                            Total time allowed for completing the quiz.
+                        </div>
+
+                    </div>
+
+                    <!-- Passing Marks -->
+                    <div class="col-md-6">
+
+                        <label for="{{ form.passing_marks.id_for_label }}"
+                               class="form-label">
+                            Passing Marks <span class="required">*</span>
+                        </label>
+
+                        {{ form.passing_marks }}
+
+                        {% for error in form.passing_marks.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                        <div class="help-text">
+                            Minimum marks required to pass the quiz.
+                        </div>
+
+                    </div>
+
+                    <!-- Maximum Attempts -->
+                    <div class="col-md-6">
+
+                        <label for="{{ form.max_attempts.id_for_label }}"
+                               class="form-label">
+                            Maximum Attempts <span class="required">*</span>
+                        </label>
+
+                        {{ form.max_attempts }}
+
+                        {% for error in form.max_attempts.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                        <div class="help-text">
+                            Maximum number of attempts allowed per student.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Quiz Settings -->
+                <h5 class="section-title">
+                    <i class="bi bi-gear text-primary me-2"></i>
+                    Quiz Settings
+                </h5>
+
+                <div class="settings-box mb-4">
+
+                    <!-- Show Correct Answers -->
+                    <div class="form-check form-switch mb-4">
+
+                        {{ form.show_correct_answers }}
+
+                        <label class="form-check-label fw-semibold"
+                               for="{{ form.show_correct_answers.id_for_label }}">
+                            Show Correct Answers
+                        </label>
+
+                        <div class="help-text">
+                            Allow students to see the correct answers after submitting the quiz.
+                        </div>
+
+                        {% for error in form.show_correct_answers.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <!-- Publish -->
+                    <div class="form-check form-switch">
+
+                        {{ form.is_published }}
+
+                        <label class="form-check-label fw-semibold"
+                               for="{{ form.is_published.id_for_label }}">
+                            Publish Quiz
+                        </label>
+
+                        <div class="help-text">
+                            Published quizzes become available to enrolled students.
+                        </div>
+
+                        {% for error in form.is_published.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex flex-wrap justify-content-end gap-2 pt-3 border-top">
+
+                    <a href="{% url 'assessments:instructor_dashboard' %}"
+                       class="btn btn-outline-secondary px-4">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+
+                        {% if quiz %}
+                            <i class="bi bi-check-circle me-1"></i>
+                            Update Quiz
+                        {% else %}
+                            <i class="bi bi-plus-circle me-1"></i>
+                            Create Quiz
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

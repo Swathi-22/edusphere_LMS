@@ -1,0 +1,21 @@
+{% extends 'admin/base.html' %}
+{% block title %}Course review{% endblock %}{% block breadcrumb %}<a href="{% url 'admin_courses' %}">Course catalogue</a> / Review{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">CONTENT MODERATION</span><h1>Course review</h1><p>Review the course information and instructor before making a decision.</p></div><a href="{% url 'admin_courses' %}" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i> Back to courses</a></div>
+<div class="review-layout">
+  <section class="panel review-main">
+    {% if course.thumbnail %}<img class="review-cover" src="{{ course.thumbnail.url }}" alt="{{ course.title }}">{% else %}<div class="review-placeholder"><i class="bi bi-journal-richtext"></i></div>{% endif %}
+    <div class="review-body"><div class="d-flex flex-wrap gap-2 mb-3"><span class="status {% if course.status == 'PUBLISHED' %}status-green{% elif course.status == 'PENDING' %}status-orange{% elif course.status == 'REJECTED' %}status-red{% else %}status-muted{% endif %}">{{ course.get_status_display }}</span><span class="role-pill">{{ course.get_level_display }}</span><span class="role-pill">{{ course.category.name }}</span></div>
+      <h2>{{ course.title }}</h2><p class="review-description">{{ course.description|linebreaksbr }}</p>
+      {% if course.rejection_reason %}<div class="alert alert-warning"><strong>Previous rejection reason:</strong> {{ course.rejection_reason }}</div>{% endif %}
+      <div class="detail-grid"><div><small>COURSE PRICE</small><strong>₹{{ course.price|floatformat:2 }}</strong></div><div><small>DURATION</small><strong>{{ course.duration }} minutes</strong></div><div><small>CREATED</small><strong>{{ course.created_at|date:"d M Y" }}</strong></div><div><small>LAST UPDATED</small><strong>{{ course.updated_at|date:"d M Y" }}</strong></div></div>
+    </div>
+  </section>
+  <aside class="panel review-side"><h3>Instructor</h3><div class="person-cell mb-4"><span class="avatar">{{ course.instructor.username|slice:":1"|upper }}</span><div><strong>{{ course.instructor.get_full_name|default:course.instructor.username }}</strong><small>{{ course.instructor.email }}</small></div></div><div class="side-detail"><span>Approval</span>{% if course.instructor.is_approved %}<span class="status status-green">Approved</span>{% else %}<span class="status status-orange">Pending</span>{% endif %}</div><div class="side-detail"><span>Account</span>{% if course.instructor.is_active %}<span class="status status-green">Active</span>{% else %}<span class="status status-muted">Inactive</span>{% endif %}</div><hr>
+    {% if course.status == 'PENDING' %}
+      <form method="post" action="{% url 'admin_approve_course' course.pk %}" data-confirm="Approve and publish this course?">{% csrf_token %}<button class="btn btn-success w-100 mb-3"><i class="bi bi-check-circle me-1"></i> Approve & publish</button></form>
+      <form method="post" action="{% url 'admin_reject_course' course.pk %}">{% csrf_token %}<label class="form-label" for="reason">Rejection reason</label><textarea class="form-control mb-3" id="reason" name="reason" rows="4" placeholder="Explain what needs to be corrected..." required></textarea><button class="btn btn-outline-danger w-100" data-confirm="Reject this course submission?"><i class="bi bi-x-circle me-1"></i> Reject course</button></form>
+    {% else %}<div class="muted small">This course is not awaiting review. No moderation action is available.</div>{% endif %}
+  </aside>
+</div>
+{% endblock %}

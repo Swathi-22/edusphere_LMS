@@ -1,0 +1,37 @@
+{% extends 'portal_base.html' %}
+
+{% block title %}{{ course.title }} | My Learning{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">{{ course.title }}</h1>
+        <p class="muted mb-0">Your learning area</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{% url 'student_doubt_clearance' %}?course={{ course.id }}">Ask a doubt about this course</a>
+</div>
+{% for section in sections %}
+    <div class="panel mb-3">
+        <h2 class="h5">{{ section.title }}</h2>
+        {% if section.description %}<p class="muted">{{ section.description }}</p>{% endif %}
+        {% for lesson in section.lessons.all %}
+            <div class="border-top py-3">
+                <strong>{{ lesson.title }}</strong>
+                {% if lesson.description %}<p class="muted mt-2">{{ lesson.description|linebreaksbr }}</p>{% endif %}
+                {% if lesson.video %}
+                    <video controls class="w-100 mt-2" style="max-height:420px"><source src="{{ lesson.video.url }}"></video>
+                {% elif lesson.video_url %}
+                    <p><a href="{{ lesson.video_url }}" target="_blank" rel="noopener">Open lesson video</a></p>
+                {% endif %}
+                {% for resource in lesson.resources.all %}
+                    <p><a href="{{ resource.file.url }}" target="_blank" rel="noopener">{{ resource.title }}</a></p>
+                {% endfor %}
+                <form method="post" action="{% url 'lesson_complete' lesson.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-outline-success">Mark completed</button>
+                </form>
+            </div>
+        {% endfor %}
+    </div>
+{% endfor %}
+{% endblock %}

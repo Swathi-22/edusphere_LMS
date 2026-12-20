@@ -1,0 +1,29 @@
+{% extends 'admin/base.html' %}
+{% block title %}Categories{% endblock %}{% block breadcrumb %}Categories{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">CATALOGUE CONFIGURATION</span><h1>Course categories</h1><p>Organize courses into clear, discoverable learning areas.</p></div><span class="count-chip"><i class="bi bi-tags"></i> {{ categories|length }} categories</span></div>
+<div class="category-layout">
+  <section class="panel"><div class="panel-heading"><div><h3>Category directory</h3><p>Existing categories and course usage</p></div></div>
+    <form method="get" class="filter-bar category-filter"><div class="search-box"><i class="bi bi-search"></i><input class="form-control" type="search" name="search" value="{{ search }}" placeholder="Search category or description..." aria-label="Search categories"></div><button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i> Search</button>{% if search %}<a class="btn btn-light" href="{% url 'admin_categories' %}">Reset</a>{% endif %}</form>
+    <div class="category-list">
+    {% for category in categories %}
+      <div class="category-row"><div class="category-symbol"><i class="bi bi-collection"></i></div><div class="category-info"><strong>{{ category.name }}</strong><small>{{ category.description|default:"No description provided" }}</small><div class="category-meta">{{ category.course_count }} courses · {% if category.is_active %}<span class="text-success">Active</span>{% else %}<span class="muted">Inactive</span>{% endif %}</div></div>
+        <div class="category-actions">
+          <button class="icon-button" type="button" data-bs-toggle="collapse" data-bs-target="#edit-{{ category.pk }}" aria-label="Edit {{ category.name }}"><i class="bi bi-pencil-square"></i></button>
+          <form method="post" action="{% url 'accounts:admin_category_delete' category.pk %}" data-confirm="Delete category '{{ category.name }}'?"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button class="icon-button danger-icon" aria-label="Delete {{ category.name }}"><i class="bi bi-trash3"></i></button></form>
+        </div>
+      </div>
+      <div class="collapse edit-category" id="edit-{{ category.pk }}"><form method="post" action="{% url 'accounts:admin_category_update' category.pk %}">{% csrf_token %}<div class="row g-2"><div class="col-md-5"><input class="form-control" name="name" value="{{ category.name }}" required></div><div class="col-md-5"><input class="form-control" name="description" value="{{ category.description }}" placeholder="Description"></div><div class="col-md-2"><label class="form-check"><input class="form-check-input" type="checkbox" name="is_active" {% if category.is_active %}checked{% endif %}> Active</label></div></div><button class="btn btn-sm btn-primary mt-2">Save changes</button></form></div>
+    {% empty %}<div class="empty-state">No categories created yet. Add your first category.</div>{% endfor %}
+    </div>
+  </section>
+  <aside class="panel create-panel"><div class="form-icon"><i class="bi bi-plus-lg"></i></div><h3>Create category</h3><p>Add a new subject area to your course catalogue.</p>
+    <form method="post" action="{% url 'accounts:admin_category_create' %}">{% csrf_token %}
+      <div class="mb-3"><label class="form-label">Category name</label><input class="form-control" name="name" maxlength="150" placeholder="e.g. Data Science" required></div>
+      <div class="mb-3"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="4" placeholder="What courses belong here?"></textarea></div>
+      <div class="form-check form-switch mb-4"><input class="form-check-input" type="checkbox" name="is_active" id="activeCategory" checked><label class="form-check-label" for="activeCategory">Active category</label></div>
+      <button class="btn btn-primary w-100"><i class="bi bi-plus-circle me-1"></i> Create category</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

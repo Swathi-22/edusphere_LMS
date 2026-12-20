@@ -1,0 +1,363 @@
+{% extends 'portal_base.html' %}
+
+{% block title %}{{ course.title }} | EduSphere{% endblock %}
+
+{% block extra_head %}
+<style>
+    .course-detail-page { --detail-ink: #202638; --detail-muted: #758198; --detail-line: #e7eaf1; }
+    .course-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 32px;
+        margin-bottom: 26px;
+        border: 1px solid #253b67;
+        border-radius: 20px;
+        background:
+            radial-gradient(circle at 90% 15%, #5976cb55, transparent 30%),
+            linear-gradient(125deg, #14223c, #233d70 68%, #344d85);
+        color: #fff;
+    }
+    .course-hero-grid {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(220px, 330px);
+        align-items: center;
+        gap: 34px;
+    }
+    .course-breadcrumb { margin-bottom: 18px; color: #c3cde4; font-size: .85rem; }
+    .course-breadcrumb a { color: #dce5ff; text-decoration: none; }
+    .course-breadcrumb a:hover { text-decoration: underline; }
+    .course-category-label {
+        display: inline-block;
+        padding: 6px 10px;
+        margin-bottom: 12px;
+        border: 1px solid #ffffff36;
+        border-radius: 999px;
+        background: #ffffff12;
+        color: #e5eaff;
+        font-size: .76rem;
+        font-weight: 700;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+    .course-hero h1 {
+        margin: 0;
+        font-size: clamp(1.8rem, 4vw, 2.8rem);
+        font-weight: 760;
+        letter-spacing: -.045em;
+        line-height: 1.12;
+    }
+    .course-hero-description { max-width: 700px; margin: 13px 0 0; color: #d1d9ec; line-height: 1.7; }
+    .course-hero-meta { display: flex; flex-wrap: wrap; gap: 9px 18px; margin-top: 20px; color: #e2e8f7; font-size: .86rem; }
+    .course-hero-meta span { display: inline-flex; align-items: center; gap: 7px; }
+    .course-meta-mark { color: #aebeff; font-weight: 800; }
+    .course-hero-cover {
+        display: grid;
+        min-height: 205px;
+        place-items: center;
+        overflow: hidden;
+        aspect-ratio: 5 / 4;
+        border: 5px solid #ffffff20;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #667eea, #764ba2 55%, #3b82a0);
+        box-shadow: 0 20px 45px #07132666;
+    }
+    .course-hero-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .course-cover-initial { color: #fff; font-size: 4.5rem; font-weight: 800; letter-spacing: -.08em; }
+    .course-detail-layout { align-items: flex-start; }
+    .course-content-column { display: grid; gap: 20px; }
+    .detail-panel {
+        padding: 24px;
+        border: 1px solid var(--detail-line);
+        border-radius: 17px;
+        background: #fff;
+        box-shadow: 0 7px 22px #1c2b4408;
+    }
+    .panel-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+    .panel-heading h2 { margin: 0; color: var(--detail-ink); font-size: 1.25rem; font-weight: 740; }
+    .panel-heading p { margin: 5px 0 0; color: var(--detail-muted); font-size: .9rem; }
+    .curriculum-count {
+        flex: 0 0 auto;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #eef1ff;
+        color: #3853b5;
+        font-size: .78rem;
+        font-weight: 700;
+    }
+    .curriculum-section {
+        overflow: clip;
+        margin-bottom: 13px;
+        border: 1px solid #e6eaf2;
+        border-radius: 14px;
+        background: #fff;
+        transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .curriculum-section:last-child { margin-bottom: 0; }
+    .curriculum-section[open] {
+        border-color: #d7def0;
+        box-shadow: 0 6px 18px #253c800c;
+    }
+    .curriculum-section-heading {
+        display: grid;
+        grid-template-columns: 38px minmax(0, 1fr) auto 18px;
+        align-items: center;
+        gap: 13px;
+        padding: 16px 17px;
+        background: linear-gradient(100deg, #f8f9fd, #fff);
+        cursor: pointer;
+        list-style: none;
+    }
+    .curriculum-section-heading::-webkit-details-marker { display: none; }
+    .curriculum-section-number {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border: 1px solid #dfe5ff;
+        border-radius: 11px;
+        background: linear-gradient(145deg, #edf1ff, #f5f6ff);
+        color: #3853b5;
+        font-size: .86rem;
+        font-weight: 750;
+    }
+    .curriculum-section-copy { min-width: 0; }
+    .curriculum-section-heading h3 { margin: 0 0 4px; color: var(--detail-ink); font-size: .98rem; font-weight: 720; }
+    .curriculum-section-heading p {
+        overflow: hidden;
+        margin: 0;
+        color: var(--detail-muted);
+        font-size: .83rem;
+        line-height: 1.45;
+        text-overflow: ellipsis;
+    }
+    .curriculum-section-count {
+        padding: 5px 9px;
+        border: 1px solid #e6eaf2;
+        border-radius: 999px;
+        background: #fff;
+        color: #68758d;
+        font-size: .75rem;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+    .curriculum-section-toggle {
+        width: 8px;
+        height: 8px;
+        border-right: 2px solid #8792a5;
+        border-bottom: 2px solid #8792a5;
+        transform: rotate(45deg) translateY(-2px);
+        transition: transform .18s ease;
+    }
+    .curriculum-section[open] .curriculum-section-toggle {
+        transform: rotate(225deg) translate(-1px, -1px);
+    }
+    .curriculum-lesson {
+        display: grid;
+        grid-template-columns: 30px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 17px;
+        border-top: 1px solid #edf0f5;
+        transition: background .15s ease;
+    }
+    .curriculum-lesson:hover { background: #fbfcff; }
+    .curriculum-lesson-number {
+        display: grid;
+        width: 29px;
+        height: 29px;
+        place-items: center;
+        border: 1px solid #e9edf4;
+        border-radius: 9px;
+        background: #f0f3f8;
+        color: #64728a;
+        font-size: .76rem;
+        font-weight: 700;
+    }
+    .curriculum-lesson h4 { margin: 2px 0 0; color: #2a3346; font-size: .91rem; font-weight: 680; }
+    .curriculum-lesson-description { margin: 5px 0 0; color: var(--detail-muted); font-size: .85rem; line-height: 1.55; }
+    .curriculum-lesson-meta { display: flex; align-items: center; gap: 8px; color: var(--detail-muted); font-size: .78rem; white-space: nowrap; }
+    .lesson-duration { display: inline-flex; align-items: center; gap: 5px; }
+    .preview-pill { padding: 4px 8px; border: 1px solid #d9efdf; border-radius: 999px; background: #effaf2; color: #18764b; font-size: .72rem; font-weight: 700; }
+    .curriculum-empty { padding: 20px; color: var(--detail-muted); font-size: .88rem; text-align: center; }
+    .purchase-card {
+        position: sticky;
+        top: 20px;
+        overflow: hidden;
+        border: 1px solid var(--detail-line);
+        border-radius: 17px;
+        background: #fff;
+        box-shadow: 0 10px 28px #1c2b4412;
+    }
+    .purchase-card-main { padding: 23px; }
+    .purchase-label { color: var(--detail-muted); font-size: .82rem; font-weight: 600; }
+    .purchase-price { margin: 2px 0 16px; color: var(--detail-ink); font-size: 2rem; font-weight: 780; letter-spacing: -.04em; }
+    .purchase-actions .btn { padding: 11px 14px; font-weight: 650; }
+    .purchase-facts { padding: 18px 23px; border-top: 1px solid #edf0f5; background: #fafbfe; }
+    .purchase-facts h2 { margin: 0 0 11px; font-size: .95rem; font-weight: 720; }
+    .purchase-fact { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; color: var(--detail-muted); font-size: .84rem; }
+    .purchase-fact strong { color: #39445a; font-weight: 650; text-align: right; }
+    .instructor-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 23px;
+        border-top: 1px solid #edf0f5;
+    }
+    .instructor-avatar {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        place-items: center;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #dce5ff, #ecebff);
+        color: #3853b5;
+        font-weight: 750;
+    }
+    .instructor-card small { display: block; color: var(--detail-muted); font-size: .75rem; }
+    .instructor-card strong { display: block; overflow-wrap: anywhere; color: var(--detail-ink); font-size: .9rem; }
+    @media (max-width: 991px) { .purchase-card { position: static; } }
+    @media (max-width: 700px) {
+        .course-hero-grid { grid-template-columns: 1fr; gap: 20px; }
+        .course-hero-cover { min-height: 160px; max-height: 220px; aspect-ratio: 16 / 9; }
+        .course-hero { padding: 23px; }
+    }
+    @media (max-width: 575px) {
+        .detail-panel { padding: 19px; }
+        .panel-heading { flex-direction: column; }
+        .curriculum-section-heading { grid-template-columns: 34px minmax(0, 1fr) 8px; gap: 10px; padding: 14px; }
+        .curriculum-section-number { width: 34px; height: 34px; }
+        .curriculum-section-count { grid-column: 2; justify-self: start; }
+        .curriculum-section-toggle { grid-column: 3; grid-row: 1; }
+        .curriculum-lesson { grid-template-columns: 26px minmax(0, 1fr); gap: 9px; padding: 13px 14px; }
+        .curriculum-lesson-meta { grid-column: 2; }
+        .purchase-card-main, .purchase-facts { padding-inline: 19px; }
+        .instructor-card { padding-inline: 19px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="course-detail-page">
+    <section class="course-hero">
+        <div class="course-hero-grid">
+            <div>
+                <div class="course-breadcrumb"><a href="{% url 'course_catalogue' %}#courses">Explore courses</a> / Course overview</div>
+                <span class="course-category-label">{{ course.category.name }}</span>
+                <h1>{{ course.title }}</h1>
+                {% if course.description %}<p class="course-hero-description">{{ course.description|truncatechars:240 }}</p>{% endif %}
+                <div class="course-hero-meta">
+                    <span><b class="course-meta-mark">LEVEL</b> {{ course.get_level_display }}</span>
+                    <span><b class="course-meta-mark">INSTRUCTOR</b> {{ course.instructor.get_full_name|default:course.instructor.username }}</span>
+                    <span><b class="course-meta-mark">RATING</b> New course</span>
+                </div>
+            </div>
+            <div class="course-hero-cover">
+                {% if course.thumbnail %}
+                    <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}">
+                {% else %}
+                    <span class="course-cover-initial" aria-hidden="true">{{ course.title|first|upper }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4 course-detail-layout">
+        <div class="col-lg-8">
+            <div class="course-content-column">
+                {% if course.description %}
+                    <section class="detail-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h2>About this course</h2>
+                                <p>What you can expect to learn.</p>
+                            </div>
+                        </div>
+                        <div class="text-secondary lh-lg">{{ course.description|linebreaks }}</div>
+                    </section>
+                {% endif %}
+
+                <section class="detail-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Course curriculum</h2>
+                            <p>Explore the sections and lesson details before you begin.</p>
+                        </div>
+                        <span class="curriculum-count">{{ total_sections }} section{{ total_sections|pluralize }} · {{ total_lessons }} lesson{{ total_lessons|pluralize }}</span>
+                    </div>
+                    {% for section in sections %}
+                        <details class="curriculum-section" open>
+                            <summary class="curriculum-section-heading">
+                                <span class="curriculum-section-number">{{ forloop.counter }}</span>
+                                <div class="curriculum-section-copy">
+                                    <h3>{{ section.title }}</h3>
+                                    <p>{{ section.description|default:"Course section" }}</p>
+                                </div>
+                                <span class="curriculum-section-count">{{ section.lessons.all|length }} lesson{{ section.lessons.all|length|pluralize }}</span>
+                                <span class="curriculum-section-toggle" aria-hidden="true"></span>
+                            </summary>
+                            {% for lesson in section.lessons.all %}
+                                <div class="curriculum-lesson">
+                                    <span class="curriculum-lesson-number">{{ lesson.order }}</span>
+                                    <div>
+                                        <h4>{{ lesson.title }}</h4>
+                                        {% if lesson.description %}<p class="curriculum-lesson-description">{{ lesson.description|linebreaksbr }}</p>{% endif %}
+                                    </div>
+                                    <div class="curriculum-lesson-meta">
+                                        {% if lesson.is_preview %}<span class="preview-pill">Preview</span>{% endif %}
+                                        <span class="lesson-duration">{{ lesson.duration_minutes }} min</span>
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <div class="curriculum-empty">Lessons will be added to this section soon.</div>
+                            {% endfor %}
+                        </details>
+                    {% empty %}
+                        <div class="curriculum-empty">The course curriculum is not available yet.</div>
+                    {% endfor %}
+                </section>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <aside class="purchase-card">
+                <div class="purchase-card-main">
+                    <div class="purchase-label">Course price</div>
+                    <div class="purchase-price">{% if course.price == 0 %}Free{% else %}₹{{ course.price|floatformat:2 }}{% endif %}</div>
+                    <div class="purchase-actions">
+                        {% if enrolled %}
+                            <a class="btn btn-primary w-100" href="{% url 'student_learn_course' course.id %}">Continue learning</a>
+                        {% elif user.is_authenticated and user.role == 'STUDENT' %}
+                            <form method="post" action="{% url 'cart_add' course.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="student_cart">
+                                <button class="btn btn-primary w-100">Add to cart</button>
+                            </form>
+                            <form method="post" action="{% url 'wishlist_toggle' course.id %}" class="mt-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="student_wishlist">
+                                <button class="btn btn-outline-secondary w-100">{% if wished %}Remove from wishlist{% else %}Add to wishlist{% endif %}</button>
+                            </form>
+                        {% else %}
+                            <a class="btn btn-primary w-100" href="{% url 'login' %}">Login to enroll</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="purchase-facts">
+                    <h2>Course includes</h2>
+                    <div class="purchase-fact"><span>Sections</span><strong>{{ total_sections }}</strong></div>
+                    <div class="purchase-fact"><span>Lessons</span><strong>{{ total_lessons }}</strong></div>
+                    <div class="purchase-fact"><span>Total duration</span><strong>{{ course.duration }} min</strong></div>
+                    <div class="purchase-fact"><span>Level</span><strong>{{ course.get_level_display }}</strong></div>
+                </div>
+                <div class="instructor-card">
+                    <span class="instructor-avatar" aria-hidden="true">{{ course.instructor.get_full_name|default:course.instructor.username|first|upper }}</span>
+                    <div><small>Course instructor</small><strong>{{ course.instructor.get_full_name|default:course.instructor.username }}</strong></div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</main>
+{% endblock %}

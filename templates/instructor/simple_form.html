@@ -1,0 +1,1 @@
+{% extends 'portal_base.html' %}{% block content %}<div class="panel"><h2>{{ heading }}</h2><form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary">Save</button><a class="btn btn-light" href="{% url cancel_url course_id %}">Cancel</a></form></div>{% endblock %}

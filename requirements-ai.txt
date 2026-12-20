@@ -1,0 +1,2 @@
+# Optional video transcription dependency. Install separately if compatible with your Python version.
+faster-whisper>=1.1

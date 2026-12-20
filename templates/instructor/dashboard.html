@@ -1,0 +1,265 @@
+{% extends 'portal_base.html' %}
+
+{% block title %}Instructor Dashboard | EduSphere{% endblock %}
+
+{% block extra_head %}
+<style>
+    .dashboard-welcome {
+        position: relative;
+        overflow: hidden;
+        padding: 30px;
+        margin-bottom: 22px;
+        border: 1px solid #e3e8f4;
+        border-radius: 18px;
+        background: linear-gradient(115deg, #fff 40%, #edf1ff);
+    }
+    .dashboard-welcome:after {
+        position: absolute;
+        right: -60px;
+        top: -110px;
+        width: 280px;
+        height: 280px;
+        border: 32px solid #dfe6ff70;
+        border-radius: 50%;
+        content: "";
+        pointer-events: none;
+    }
+    .dashboard-welcome-content { position: relative; z-index: 1; }
+    .dashboard-eyebrow {
+        margin-bottom: 7px;
+        color: #5369b5;
+        font-size: .78rem;
+        font-weight: 750;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+    .dashboard-welcome h1 {
+        margin: 0;
+        font-size: clamp(1.65rem, 3vw, 2.2rem);
+        font-weight: 750;
+        letter-spacing: -.045em;
+    }
+    .dashboard-welcome p { margin: 8px 0 0; color: #68758d; }
+    .dashboard-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+    .dashboard-stat {
+        height: 100%;
+        padding: 19px;
+        border: 1px solid #e7eaf1;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 5px 18px #1c2b4408;
+    }
+    .dashboard-stat-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .dashboard-stat-label { color: #758198; font-size: .85rem; font-weight: 600; }
+    .dashboard-stat-icon {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border-radius: 11px;
+        background: #edf1ff;
+        color: #3157d5;
+        font-size: .8rem;
+        font-weight: 750;
+    }
+    .dashboard-stat-value { margin-top: 12px; color: #202638; font-size: 1.8rem; font-weight: 750; line-height: 1; }
+    .dashboard-section {
+        height: 100%;
+        padding: 22px;
+        border: 1px solid #e7eaf1;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 5px 20px #1c2b4408;
+    }
+    .dashboard-section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 16px;
+    }
+    .dashboard-section-heading h2 { margin: 0; font-size: 1.1rem; font-weight: 720; }
+    .dashboard-section-heading p { margin: 5px 0 0; color: #758198; font-size: .86rem; }
+    .recent-course {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid #edf0f5;
+    }
+    .recent-course:last-child { padding-bottom: 0; border-bottom: 0; }
+    .recent-course-thumb {
+        display: grid;
+        width: 70px;
+        height: 58px;
+        flex: 0 0 70px;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #dce5ff, #ecebff 55%, #dff4f2);
+        color: #5369b5;
+        font-size: 1.3rem;
+        font-weight: 750;
+    }
+    .recent-course-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .recent-course-main { min-width: 0; flex: 1; }
+    .recent-course-main h3 {
+        overflow: hidden;
+        margin: 0 0 4px;
+        font-size: .94rem;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .recent-course-meta { color: #758198; font-size: .8rem; }
+    .dashboard-status {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #f0f3f8;
+        color: #526078;
+        font-size: .73rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+    .dashboard-status-published { background: #eaf7ef; color: #18764b; }
+    .dashboard-status-pending { background: #fff5e5; color: #9a5a00; }
+    .dashboard-status-rejected { background: #fff0ee; color: #b42318; }
+    .dashboard-side-stat {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 13px 0;
+        border-bottom: 1px solid #edf0f5;
+        color: #596780;
+        font-size: .9rem;
+    }
+    .dashboard-side-stat:last-of-type { border-bottom: 0; }
+    .dashboard-side-stat strong { color: #202638; font-size: 1rem; }
+    .dashboard-shortcut {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 0;
+        border-top: 1px solid #edf0f5;
+        color: #3157d5;
+        font-size: .9rem;
+        font-weight: 650;
+        text-decoration: none;
+    }
+    .dashboard-shortcut:hover { color: #203fae; }
+    .dashboard-empty {
+        padding: 30px 15px;
+        border: 1px dashed #cbd4e4;
+        border-radius: 12px;
+        color: #758198;
+        text-align: center;
+    }
+    @media (max-width: 575px) {
+        .dashboard-welcome, .dashboard-section { padding: 21px; }
+        .dashboard-welcome .btn { flex: 1; }
+        .recent-course { gap: 10px; }
+        .recent-course-thumb { width: 54px; height: 50px; flex-basis: 54px; }
+        .dashboard-status { display: none; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-welcome">
+    <div class="dashboard-welcome-content">
+        <div class="dashboard-eyebrow">Instructor dashboard</div>
+        <h1>Welcome back, {{ user.first_name|default:user.username }}</h1>
+        <p>Keep your courses moving forward and help your students learn more.</p>
+        <div class="dashboard-actions">
+            <a class="btn btn-primary px-4" href="{% url 'instructor_course_create' %}">Create a course</a>
+            <a class="btn btn-outline-secondary" href="{% url 'instructor_courses' %}">View all courses</a>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3 mb-4" aria-label="Instructor overview">
+    <div class="col-6 col-xl-3">
+        <div class="dashboard-stat">
+            <div class="dashboard-stat-top"><span class="dashboard-stat-label">Total courses</span><span class="dashboard-stat-icon">CO</span></div>
+            <div class="dashboard-stat-value">{{ total_courses }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="dashboard-stat">
+            <div class="dashboard-stat-top"><span class="dashboard-stat-label">Published</span><span class="dashboard-stat-icon">PU</span></div>
+            <div class="dashboard-stat-value">{{ published_courses }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="dashboard-stat">
+            <div class="dashboard-stat-top"><span class="dashboard-stat-label">Pending approval</span><span class="dashboard-stat-icon">PE</span></div>
+            <div class="dashboard-stat-value">{{ pending_courses }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="dashboard-stat">
+            <div class="dashboard-stat-top"><span class="dashboard-stat-label">Your students</span><span class="dashboard-stat-icon">ST</span></div>
+            <div class="dashboard-stat-value">{{ total_students }}</div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="dashboard-section">
+            <div class="dashboard-section-heading">
+                <div>
+                    <h2>Recent courses</h2>
+                    <p>Your latest course activity at a glance.</p>
+                </div>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'instructor_courses' %}">View all</a>
+            </div>
+            {% for c in recent_courses %}
+                <article class="recent-course">
+                    <div class="recent-course-thumb">
+                        {% if c.thumbnail %}
+                            <img src="{{ c.thumbnail.url }}" alt="{{ c.title }}">
+                        {% else %}
+                            <span aria-hidden="true">{{ c.title|first|upper }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="recent-course-main">
+                        <h3>{{ c.title }}</h3>
+                        <div class="recent-course-meta">{{ c.category.name }} · ₹{{ c.price|floatformat:2 }}</div>
+                    </div>
+                    <span class="dashboard-status {% if c.status == 'PUBLISHED' %}dashboard-status-published{% elif c.status == 'PENDING' %}dashboard-status-pending{% elif c.status == 'REJECTED' %}dashboard-status-rejected{% endif %}">
+                        {{ c.get_status_display }}
+                    </span>
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'instructor_course_content' c.id %}">Manage</a>
+                </article>
+            {% empty %}
+                <div class="dashboard-empty">
+                    <p class="mb-3">You haven't created a course yet.</p>
+                    <a class="btn btn-primary btn-sm" href="{% url 'instructor_course_create' %}">Create your first course</a>
+                </div>
+            {% endfor %}
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        <aside class="dashboard-section">
+            <div class="dashboard-section-heading">
+                <div>
+                    <h2>Course status</h2>
+                    <p>A quick look at what needs attention.</p>
+                </div>
+            </div>
+            <div class="dashboard-side-stat"><span>Drafts</span><strong>{{ draft_courses }}</strong></div>
+            <div class="dashboard-side-stat"><span>Needs changes</span><strong>{{ rejected_courses }}</strong></div>
+            <a class="dashboard-shortcut" href="{% url 'instructor_courses' %}">
+                <span>Review your course list</span><span aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="dashboard-shortcut" href="{% url 'instructor_students' %}">
+                <span>View enrolled students</span><span aria-hidden="true">&rarr;</span>
+            </a>
+        </aside>
+    </div>
+</div>
+{% endblock %}

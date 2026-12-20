@@ -1,0 +1,15 @@
+{% extends 'admin/base.html' %}
+{% block title %}User directory{% endblock %}{% block breadcrumb %}User directory{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><span class="eyebrow">PEOPLE MANAGEMENT</span>
+        <h1>User directory</h1><p>Search, review and manage all learner and instructor accounts.</p></div><div class="heading-actions"><span class="count-chip"><i class="bi bi-people"></i> <span data-live-count>{{ page_obj.paginator.count }}</span> total users</span></div></div>
+<section class="panel">
+<form method="get" class="filter-bar" data-live-search><div class="search-box"><i class="bi bi-search"></i><input class="form-control" type="search" name="search" value="{{ search }}" placeholder="Search name, username or email..." aria-label="Search users"></div><select name="role" class="form-select" aria-label="Filter users by role"><option value="">All roles</option><option value="ADMIN" {% if selected_role == 'ADMIN' %}selected{% endif %}>Admin</option><option value="INSTRUCTOR" {% if selected_role == 'INSTRUCTOR' %}selected{% endif %}>Instructor</option><option value="STUDENT" {% if selected_role == 'STUDENT' %}selected{% endif %}>Student</option></select><select name="status" class="form-select" aria-label="Filter users by status"><option value="">All statuses</option><option value="active" {% if selected_status == 'active' %}selected{% endif %}>Active</option><option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Inactive</option></select><button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i> Apply</button><a class="btn btn-light" href="{% url 'accounts:admin_users' %}">Reset</a></form>
+<div class="table-responsive"><table class="table data-table align-middle"><thead><tr><th>USER</th><th>ROLE</th><th>JOINED</th><th>ACCOUNT STATUS</th><th class="text-end">ACTION</th></tr></thead><tbody>
+{% for item in page_obj %}<tr><td><div class="person-cell"><span class="avatar avatar-sm">{{ item.username|slice:":1"|upper }}</span><div><strong>{{ item.get_full_name|default:item.username }}</strong><small>{{ item.email }}</small></div></div></td><td><span class="role-pill">{{ item.get_role_display }}</span></td><td>{{ item.date_joined|date:"d M Y" }}</td><td>{% if item.is_active %}<span class="status status-green">Active</span>{% else %}<span class="status status-muted">Inactive</span>{% endif %}</td><td class="text-end">{% if item.pk != request.user.pk and not item.is_superuser %}<form method="post" action="{% url 'accounts:admin_toggle_user' item.pk %}" class="d-inline" data-confirm="Change this user's account status?">{% csrf_token %}<button class="btn btn-sm {% if item.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">{% if item.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>{% else %}<span class="muted small">Protected</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5" class="empty-state">No users match your filters.</td></tr>{% endfor %}
+</tbody></table></div>
+{% include 'admin/partials/pagination.html' %}
+</section>
+{% endblock %}

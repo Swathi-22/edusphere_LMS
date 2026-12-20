@@ -1,0 +1,365 @@
+
+{% extends "portal_base.html" %}
+
+{% block title %}My Quizzes | EduSphere{% endblock %}
+
+{% block extra_head %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: white;
+        padding: 28px;
+        border-radius: 16px;
+    }
+
+    .quiz-card {
+        border: 0;
+        border-radius: 15px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .quiz-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .quiz-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ede9fe;
+        color: #6d28d9;
+        border-radius: 12px;
+        font-size: 21px;
+    }
+
+    .info-label {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: #1e293b;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .empty-state {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 14px;
+        padding: 50px 20px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="page-header mb-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+            <div>
+                <h3 class="fw-bold mb-2">
+                    <i class="bi bi-patch-question me-2"></i>
+                    My Quizzes
+                </h3>
+
+                <p class="mb-0 opacity-75">
+                    Test your knowledge and track your quiz performance.
+                </p>
+            </div>
+
+            <div class="text-end">
+                <div class="small opacity-75">
+                    Available Quizzes
+                </div>
+
+                <h2 class="fw-bold mb-0">
+                    {{ quizzes|length }}
+                </h2>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                 role="alert">
+
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Quiz List -->
+    <div class="row g-4">
+
+        {% for quiz in quizzes %}
+
+            <div class="col-12">
+
+                <div class="card quiz-card">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+
+                            <!-- Quiz Information -->
+                            <div class="d-flex align-items-start gap-3 flex-grow-1">
+
+                                <div class="quiz-icon">
+                                    <i class="bi bi-patch-question"></i>
+                                </div>
+
+                                <div class="flex-grow-1">
+
+                                    <h5 class="fw-bold mb-1">
+                                        {{ quiz.title }}
+                                    </h5>
+
+                                    <div class="text-muted small mb-3">
+                                        <i class="bi bi-book me-1"></i>
+                                        {{ quiz.course.title }}
+                                    </div>
+
+                                    {% if quiz.description %}
+                                        <p class="text-muted mb-3">
+                                            {{ quiz.description|truncatewords:25 }}
+                                        </p>
+                                    {% endif %}
+
+                                    <!-- Quiz Details -->
+                                    <div class="row g-3">
+
+                                        <div class="col-sm-4">
+
+                                            <div class="info-label">
+                                                DURATION
+                                            </div>
+
+                                            <div class="info-value">
+                                                {{ quiz.duration_minutes }} minutes
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-sm-4">
+
+                                            <div class="info-label">
+                                                PASSING MARKS
+                                            </div>
+
+                                            <div class="info-value">
+                                                {{ quiz.passing_marks }}
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-sm-4">
+
+                                            <div class="info-label">
+                                                MAXIMUM ATTEMPTS
+                                            </div>
+
+                                            <div class="info-value">
+                                                {{ quiz.max_attempts }}
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- Attempt Information -->
+                            <div class="text-md-end">
+
+                                <span class="badge bg-primary px-3 py-2">
+                                    <i class="bi bi-clipboard-check me-1"></i>
+                                    Published
+                                </span>
+
+                                <div class="small text-muted mt-2">
+                                    Attempts:
+                                    {{ quiz.attempts|length }}/{{ quiz.max_attempts }}
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <hr class="my-3">
+
+                        <!-- Previous Attempts -->
+                        {% if quiz.attempts %}
+
+                            <div class="mb-3">
+
+                                <h6 class="fw-bold mb-3">
+                                    <i class="bi bi-clock-history me-1"></i>
+                                    Previous Attempts
+                                </h6>
+
+                                <div class="table-responsive">
+
+                                    <table class="table table-sm align-middle mb-0">
+
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Started At</th>
+                                                <th>Score</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+
+                                            {% for attempt in quiz.attempts %}
+
+                                                <tr>
+
+                                                    <td>
+                                                        {{ attempt.started_at|date:"d M Y, h:i A" }}
+                                                    </td>
+
+                                                    <td>
+                                                        {% if attempt.score != None %}
+                                                            <strong>{{ attempt.score }}</strong>
+                                                        {% else %}
+                                                            -
+                                                        {% endif %}
+                                                    </td>
+
+                                                    <td>
+
+                                                        {% if attempt.status == "SUBMITTED" %}
+
+                                                            <span class="badge bg-success">
+                                                                Completed
+                                                            </span>
+
+                                                        {% elif attempt.status == "IN_PROGRESS" %}
+
+                                                            <span class="badge bg-warning text-dark">
+                                                                In Progress
+                                                            </span>
+
+                                                        {% else %}
+
+                                                            <span class="badge bg-secondary">
+                                                                {{ attempt.status }}
+                                                            </span>
+
+                                                        {% endif %}
+
+                                                    </td>
+
+                                                </tr>
+
+                                            {% endfor %}
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                        <!-- Action -->
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+
+                            <div class="small text-muted">
+                                {% if quiz.attempts|length >= quiz.max_attempts %}
+                                    You have used all available attempts.
+                                {% else %}
+                                    You can take this quiz when you are ready.
+                                {% endif %}
+                            </div>
+
+                            <div>
+
+                                {% if quiz.attempts|length < quiz.max_attempts %}
+
+                                    <a href="{% url 'assessments:start_quiz' quiz.id %}"
+                                       class="btn btn-primary">
+
+                                        <i class="bi bi-play-circle me-1"></i>
+
+                                        {% if quiz.attempts %}
+                                            Try Again
+                                        {% else %}
+                                            Start Quiz
+                                        {% endif %}
+
+                                    </a>
+
+                                {% else %}
+
+                                    <button class="btn btn-secondary"
+                                            disabled>
+                                        Maximum Attempts Reached
+                                    </button>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12">
+
+                <div class="empty-state">
+
+                    <i class="bi bi-patch-question fs-1 text-muted"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        No quizzes available
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Published quizzes from your enrolled courses will appear here.
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}
